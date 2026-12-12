@@ -1,0 +1,95 @@
+:root {
+  --night: #101f30;
+  --cream: #fff0cf;
+  --brass: #be9456;
+  --panel: linear-gradient(145deg,#182c40,#0c1928 80%);
+  --gilt: linear-gradient(165deg,#ffe6aa,#eac17a 45%,#ca9549);
+  --book: Georgia,'Times New Roman',serif;
+}
+#introWorld.approached {
+  scale:1; transform:translate(-50%,-50%) scale(1.13);
+}
+#introWorld { transition:transform 1.65s cubic-bezier(.22,.61,.36,1); }
+#intro #windowSash {
+  /* Visible timber begins 6% inside the artwork. Centre it on the recess. */
+  left:20.3%; top:11.5%; width:60%; transform-origin:7% 50%;
+}
+#windowSash img { inset:0; object-fit:contain; }
+#intro .intro-controls {
+  width:min(94%,440px); max-height:50%; overflow:auto; margin-inline:auto;
+  left:0;right:0; padding:clamp(8px,2vh,16px);
+  border:1px solid var(--brass); border-radius:16px;
+  background:var(--panel);box-shadow:inset 0 0 0 3px #162334,0 6px 18px #0007;
+}
+#intro .intro-controls #caption { border:0;background:transparent;color:var(--cream);font:600 clamp(16px,2.1vh,20px)/1.4 var(--book); }
+#intro #pipSpeech,.dialogue,.guideLine div,#postTalk,.pip-help,.lessonText,.panel,.menu-sheet,.reward-body,.journey-paper,.game-menu,#modal,#goalDialog {
+  background:var(--panel);color:var(--cream);border:1px solid var(--brass);
+  box-shadow:inset 0 0 0 3px #192a3a,0 5px 16px #0005;
+}
+#intro #pipSpeech:after {background:#132437;border-color:var(--brass)}
+.dialogue strong,.dialogue b,.guideLine b,.journey-paper h2,.journey-paper p,.journey-paper strong,.journey-paper h3 {color:var(--cream)}
+#app .primary,#intro #windowAction,.dreamGold,.postGold,.action {
+  background:var(--gilt);color:#32200e;border:1px solid #d5a35b;border-radius:12px;
+  box-shadow:inset 0 0 0 2px #e6bd77,inset 0 0 0 3px #ab7a38,0 3px 8px #0004;
+  font-family:var(--book);font-weight:bold;min-height:44px;
+}
+#app .secondary,.intro-controls .skip,.postReturn,.cancel {background:#132336;color:var(--cream);border:1px solid var(--brass);font-family:var(--book)}
+#app .lessonText,#app .journey-paper {border-radius:16px}
+#app .journey-paper small,#app .journey-paper label {color:#ebd5ab}
+.game-menu button span {font-family:var(--book)}
+@media(prefers-reduced-motion:reduce){#introWorld{transition:none}}
+/* Reference canvas is 941 × 1672. Room, glass and sash share this coordinate space. */
+#introWorld {width:min(100%,56.28dvh);background:#201810}
+#intro #introImage {inset:0 auto auto 0;width:100%;height:auto;z-index:3;pointer-events:none}
+#intro #outsidePlane,#intro #windowSash {
+  left:11.477152%;top:5.263158%;width:69.925611%;height:56.04067%;
+  aspect-ratio:auto;border-radius:0;
+}
+#intro #outsidePlane {background:#16222b url(home-garden.webp) center/cover no-repeat}
+#intro #outsidePlane::after {content:"";position:absolute;inset:0;background:url(pip-sill.webp) center/100% 100% no-repeat;opacity:0;pointer-events:none;z-index:3}
+#intro .on-sill #outsidePlane::after {opacity:1}
+#intro .on-sill #introOwl {visibility:hidden}
+#intro #dizzyStars {z-index:4}
+#intro #windowSash {transform-origin:2% 50%;filter:none}
+#intro #windowSash img {width:100%;height:100%;object-fit:contain}
+#introWorld.approached {transform:translate(-50%,-50%) scale(1.015)}
+#intro #wake {left:16%;top:42%;width:58%;height:18%}
+#intro .candle-halo {display:none}
+.cloud-gate{width:min(90%,380px);padding:22px;border:1px solid var(--brass);border-radius:16px;background:var(--panel);color:var(--cream);font:18px/1.45 var(--book)}
+.cloud-gate::backdrop{background:#071019d9}
+.cloud-gate button{width:100%;margin-top:8px;min-height:44px;background:var(--gilt);color:#32200e;border:1px solid var(--brass);border-radius:10px}
+
+#app .journey-ticket :is(p,strong){color:#432b19}
+#journeyShell .journey-ticket{width:100%;margin:12px auto;padding:10px 12px 18px;box-sizing:border-box;background:#fae8c6;border:4px double #815127;color:#481716;text-align:center;border-radius:12px}
+#journeyShell .journey-ticket img{width:100%;height:auto;max-height:none;object-fit:contain;display:block;margin:0 auto}
+#journeyShell .journey-ticket b,#journeyShell .journey-ticket strong,#journeyShell .journey-ticket p{display:block;color:#481716;line-height:1.15;margin:8px 0;overflow-wrap:anywhere}
+#journeyShell .journey-ticket strong{font-size:clamp(26px,7vw,42px)}
+.packed-case{position:relative;width:min(100%,400px);margin:auto}.packed-case img{display:block;width:100%;height:auto}.packed-case img+img{position:absolute;inset:0;animation:showD .35s ease}
+.fare-coins{display:flex;gap:6px;flex-wrap:wrap}.fare-coins button{border:3px double #835019;border-radius:50%;background:var(--gilt);color:#322211;width:46px;height:46px;font:bold 20px Georgia}.fare-coins button[aria-pressed=true]{background:#733327;color:#fff4d5;box-shadow:0 0 0 2px var(--brass)}
+#app .save-status{
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--menu-clearance,120px)) + 8px);
+  width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;
+  text-align:center;line-height:1.35;overflow-wrap:anywhere;z-index:29;
+}
+#app .menu-sheet.pack-open{position:fixed;inset:0 auto 0 50%;transform:translateX(-50%);width:min(100%,480px);max-width:100vw;max-height:none;margin:0;padding:0 0 max(180px,23dvh);border:0;border-radius:0;box-sizing:border-box;background:linear-gradient(155deg,#101e2d,#081323 75%);color:#ffefcf;z-index:25;overflow:auto;overscroll-behavior:contain}
+@media(min-width:740px){#app .menu-sheet.pack-open{width:min(100%,544px)}}
+#app .pack-open .sheet-close{position:absolute;z-index:2;right:0;top:0;width:12%;min-height:44px;height:auto;aspect-ratio:1;background:transparent;border:0;color:transparent;cursor:pointer}
+.pack-head{position:relative;width:100%;aspect-ratio:941/210;background:url(bag/header.webp) center/100% 100%}
+.pack-head span{position:absolute;bottom:0;left:25%;width:50%;text-align:center;color:#ffebc1;font:600 clamp(14px,4vw,23px)/1.2 Georgia}
+.pack-access{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+.pack-list{display:grid;gap:clamp(7px,1.3dvh,13px);padding:clamp(10px,2.4vw,18px)}
+#app .pack-item{position:relative;display:flex;align-items:center;gap:4%;width:100%;padding:5px 3%;min-height:64px;text-align:left;background:linear-gradient(120deg,#172739,#0d1929 80%);border:3px double #88724c;border-radius:13px;color:#ffedcd;box-shadow:0 3px 6px #0008;font-family:Georgia,serif;cursor:pointer}
+#app .pack-item:disabled{opacity:1;cursor:default}
+.pack-icon{display:block;width:24%;height:auto;max-height:90px;object-fit:contain;flex:none;border-radius:8px}
+.pack-copy{min-width:0;flex:1}.pack-copy strong{display:block;font:600 clamp(17px,4.6vw,27px)/1.15 Georgia}.pack-copy small{display:block;margin-top:3px;color:#dfcaaa;font:clamp(14px,3.8vw,20px)/1.2 Georgia}
+.pack-arrow{color:#ebc781;font:24px Georgia}
+#app .pack-feature{min-height:100px}.pack-feature .pack-icon{width:29%;max-height:116px}.pack-feature .pack-copy small{display:inline-block;background:var(--gilt);color:#32220d;border:3px double #997332;border-radius:18px;padding:4px 10px;font-weight:bold}
+#app .pack-new{border-color:#ffce72;box-shadow:inset 0 0 12px #ecaa343b,0 0 9px #edac4c80}.pack-new .pack-copy{padding-top:12px}.pack-new em{position:absolute;right:9px;top:-3px;background:#752519;border:1px solid #c9a259;padding:1px 5px;color:#fff1cf;font:12px Georgia}
+.pack-list summary{color:#dec797;padding:8px;cursor:pointer}.pack-list details p{padding:0 10px}
+#app:has(.pack-open) .companion{visibility:hidden}
+#app:has(.pack-open) .game-menu{z-index:28}
+#app:has(.pack-open) #gameMenu .nav-art{background-size:contain;background-position:center;background-repeat:no-repeat;aspect-ratio:182/138}
+#app:has(.pack-open) #gameMenu .art-0{background-image:url(bag/nav-story.webp)}
+#app:has(.pack-open) #gameMenu .art-1{background-image:url(bag/nav-map.webp)}
+#app:has(.pack-open) #gameMenu .art-2{background-image:url(bag/nav-bank.webp)}
+#app:has(.pack-open) #gameMenu .art-3{background-image:url(bag/nav-bag.webp)}
