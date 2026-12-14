@@ -606,7 +606,7 @@ function readyForLastDeposit(){return allPacked()||!!state.trainTicket}
 function depositCount(m, day) {
  return m ? m.done.filter((paid,i)=>paid && Number(m.days?.[i])===day).length : 0;
 }
-function dailyQuota(day) { return day<=2 || (day%2===0 && day<20) ? 2 : 3 }
+function dailyQuota(day) { return day<=3 || (day%2===0 && day>=6 && day<20) ? 2 : 3 }
 function principalGranted(){
  return state.chapterTwoPreview?!!state.previewGrant:!!(state.schoolGrant||state.legacyBudget);
 }
@@ -652,63 +652,39 @@ function checkPlatform(choice){
  if(choice===1){stationNext('boards','platform');return}
  stationStory().hint=choice===0?'Вагон верный! Но здесь сажают только на места с 1-го по 8-е. Найди своё место 12.':'Место подходит, но у этого указателя ждут вагон 4. На твоём билете указан вагон 3.';save()
 }
-function stationAcceptsDeposit(){return ['platform','moving','night'].includes(stationStory().scene)}
+function stationAcceptsDeposit(){return ['platform','moving'].includes(stationStory().scene)}
 function stationDeposit(){
  if(!atStation()||!stationAcceptsDeposit())return;
  if(state.stationTest){state.stationTest.marks++;save();return}
  step(4)
 }
-const luggageStops=[
- {owner:'Лея',clue:'«Я привязала к ручке кисточку. Там мои краски!»',answer:1},
- {owner:'Мальчик с шахматной доской',clue:'«Мой чемодан перевязан чёрно-белой лентой, как клетки на доске».',answer:2},
- {owner:'Проводник',clue:'«Остался мой чемодан с фонарём. Принеси его, пожалуйста, в конец вагона».',answer:0}
-];
-const luggageTags=['Чемодан с фонарём','Чемодан с кисточкой','Чемодан с клетчатой лентой'];
-function deliverLuggage(round,choice){
- if(!atStation())return;
- const story=stationStory();
- if(story.scene!=='luggage'||round!==(story.returnedBags||0)||!luggageStops[round])return;
- if(choice!==luggageStops[round].answer){story.hint='Присмотрись к метке на ручке. '+luggageStops[round].clue;save();return}
- story.returnedBags=round+1;delete story.hint;
- if(story.returnedBags===luggageStops.length)story.scene='luggageDone';
- save()
-}
 function stationChapter(m){
  const story=stationStory(),marks=state.stationTest?story.marks:depositCount(m,3);
  const full=!state.stationTest&&m.done.every(Boolean);
  let scene=story.scene||'welcome';
- const routes={platform:[1,'board'],moving:[2,'evening'],night:[3,'done']};
+ if(['evening','luggage','luggageDone','night'].includes(scene)){scene=story.scene='moving';delete story.hint;rewardPersist()}
+ const routes={platform:[1,'board'],moving:[2,'done']};
  if(routes[scene]&&(full||marks>=routes[scene][0])){scene=story.scene=routes[scene][1];if(scene==='done'&&!state.stationTest)state.stationDone=true;rewardPersist()}
  const name=escapeHTML(state.name||'юный волшебник'),btn=journeyButton;
  const go=(label,to)=>btn(label,"stationNext(&quot;"+scene+"&quot;,&quot;"+to+"&quot;)");
- const deposit=n=>btn(state.stationTest?'Имитировать взнос':['','Выбрать первый взнос','Выбрать второй взнос','Выбрать третий взнос'][n],'stationDeposit()');
+ const deposit=n=>btn(state.stationTest?'Имитировать взнос':['','Выбрать первый взнос','Выбрать второй взнос'][n],'stationDeposit()');
  const ticket='<div class="journey-ticket"><img src="express-engraving.webp" alt=""><b>Хогвартс-экспресс</b><strong>'+name+'</strong><p>Вагон 3 · Место 12</p></div>';
  let title,line,actions,extra='';
  switch(scene){
  case 'welcome':title='Исчезнувшая платформа';line='С возвращением, '+name+'! Вчера мы собрали чемодан и купили билет. В копилке уже '+journeyPaid()+' '+m.currency+'. Слышишь гудок? Доставай билет — пора искать наш поезд!';actions=go('Достать билет','ticket');break;
  case 'ticket':title='Твой билет';line='Снег размыл номер платформы! Зато видны вагон и место. На вокзальных табло написано, кого ждут на посадку. Давай сверим оба числа.';extra=ticket;actions=go('Посмотреть табло','boards');break;
  case 'boards':title='Найди свою платформу';line=story.hint||'В твоём билете вагон 3 и место 12. Нажми на табло, где подходят и вагон, и место.';actions=['Вагон 3 · Места 1–8','Вагон 3 · Места 9–16','Вагон 4 · Места 9–16'].map((x,i)=>btn(x,'checkPlatform('+i+')',true)).join('');break;
- case 'platform':title='Платформа найдена!';line='Вот наш поезд! До посадки есть время. Сегодня выберем на карте три суммы. Начнём с одной: отложи её в свою копилку и подтверди на карте. Я подожду здесь.';actions=deposit(1);break;
+ case 'platform':title='Платформа найдена!';line='Вот наш поезд! До посадки есть время. Сегодня выберем на карте две суммы. Начнём с одной: отложи её в свою копилку и подтверди на карте. Я подожду здесь.';actions=deposit(1);break;
  case 'board':title='Посадка открыта';line='Проводник проверил билет. Вагон 3 прямо перед нами. Заходи, найдём место 12 у окна!';actions=go('Войти в купе','lea');break;
  case 'lea':title='Попутчица Лея';line='У окна сидит первокурсница с альбомом. «Привет, я Лея! Можно нарисовать твою сову? Пока умею только со спины — они всё время отворачиваются!»';actions=go('Познакомить Лею с Пипом','portrait');break;
  case 'portrait':title='Подарок от Леи';line='Пип распушил перья и важно повернулся боком. Лея дорисовала красный шарф и протянула тебе закладку с его портретом. «Держи! Чтобы всегда находить нужную страницу». ';actions=go('Убрать закладку в рюкзак','moving');break;
  case 'moving':title='Поезд трогается';line='Закладка в рюкзаке, а за окном уже мелькают ели. Самое время для второго взноса. Выбери удобную сумму, отложи её и поставь печать на карте.';actions=deposit(2);break;
- case 'evening':title='Перепутанные чемоданы';line='Поезд качнуло на повороте. Три чемодана съехали с полки, и теперь непонятно, где чей. Лея предлагает помочь. Послушай каждого пассажира и верни ему чемодан по метке на ручке.';actions=go('Разобрать чемоданы','luggage');break;
- case 'luggage':{
-  const round=story.returnedBags||0,stop=luggageStops[round];
-  title='Вещи в купе · '+(round+1)+' из 3';line=story.hint||stop.owner+' говорит: '+stop.clue;
-  const returned=luggageStops.slice(0,round).map(x=>x.answer);
-  actions=luggageTags.map((tag,i)=>returned.includes(i)?'':btn(tag,'deliverLuggage('+round+','+i+')',true)).join('');
-  break
- }
- case 'luggageDone':title='Все вещи на месте';line='Лея достала краски, мальчик расставил шахматы, а проводник зажёг фонарь. Спасибо за помощь! Пока мы разбирали вещи, за окном стемнело. Пора посмотреть, сколько ты сегодня отложил.';actions=go('Посмотреть мои взносы','night');break;
- case 'night':title='Последний взнос на сегодня';line='Осталась третья печать. Выбери сумму, которую удобно отложить, и подтверди её после пополнения копилки.';actions=deposit(3);break;
  default:title='До завтра, '+name+'!';line=(state.stationTest?'Ты сегодня большой молодец! ':goodbyeSavings(m,3))+'Ты нашёл поезд и познакомился с Леей. Завтра по вагону проедет тележка со сладостями. Говорят, шоколадных лягушек в ней приходится держать под крышкой…';actions=state.stationTest?'':btn('Посмотреть карту','step(4)');break
  }
- if(!state.stationTest&&['moving','evening','night','done'].includes(scene))state.leaBookmark=true;
+ if(!state.stationTest&&['moving','done'].includes(scene))state.leaBookmark=true;
  const test=state.stationTest?'<aside class="preview-banner">Тест главы 3 '+btn('Выйти из теста','delete state.stationTest;openJourney()',true)+'</aside>':'';
  const picture=['welcome','platform','board'].includes(scene)?'<img src="pip-station.webp" alt="Пип встречает тебя на заснеженном вокзале" style="display:block;width:100%;height:auto;border-radius:20px">':'';
- document.getElementById('journeyShell').innerHTML=test+picture+'<section class="journey-paper"><div class="eyebrow">День 3 из 20</div><h2>'+title+'</h2>'+pipLine(line)+extra+(routes[scene]?'<p>Сегодня: '+marks+' из 3 взносов</p>':'')+'</section><div class="journey-actions">'+actions+'</div>';
+ document.getElementById('journeyShell').innerHTML=test+picture+'<section class="journey-paper"><div class="eyebrow">День 3 из 20</div><h2>'+title+'</h2>'+pipLine(line)+extra+(routes[scene]?'<p>Сегодня: '+marks+' из 2 взносов</p>':'')+'</section><div class="journey-actions">'+actions+'</div>';
 }
 
 function guidedJourney(){
