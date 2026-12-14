@@ -658,6 +658,21 @@ function stationDeposit(){
  if(state.stationTest){state.stationTest.marks++;save();return}
  step(4)
 }
+const luggageStops=[
+ {owner:'Лея',clue:'«Я привязала к ручке кисточку. Там мои краски!»',answer:1},
+ {owner:'Мальчик с шахматной доской',clue:'«Мой чемодан перевязан чёрно-белой лентой, как клетки на доске».',answer:2},
+ {owner:'Проводник',clue:'«Остался мой чемодан с фонарём. Принеси его, пожалуйста, в конец вагона».',answer:0}
+];
+const luggageTags=['Чемодан с фонарём','Чемодан с кисточкой','Чемодан с клетчатой лентой'];
+function deliverLuggage(round,choice){
+ if(!atStation())return;
+ const story=stationStory();
+ if(story.scene!=='luggage'||round!==(story.returnedBags||0)||!luggageStops[round])return;
+ if(choice!==luggageStops[round].answer){story.hint='Присмотрись к метке на ручке. '+luggageStops[round].clue;save();return}
+ story.returnedBags=round+1;delete story.hint;
+ if(story.returnedBags===luggageStops.length)story.scene='luggageDone';
+ save()
+}
 function stationChapter(m){
  const story=stationStory(),marks=state.stationTest?story.marks:depositCount(m,3);
  const full=!state.stationTest&&m.done.every(Boolean);
@@ -678,7 +693,15 @@ function stationChapter(m){
  case 'lea':title='Попутчица Лея';line='У окна сидит первокурсница с альбомом. «Привет, я Лея! Можно нарисовать твою сову? Пока умею только со спины — они всё время отворачиваются!»';actions=go('Познакомить Лею с Пипом','portrait');break;
  case 'portrait':title='Подарок от Леи';line='Пип распушил перья и важно повернулся боком. Лея дорисовала красный шарф и протянула тебе закладку с его портретом. «Держи! Чтобы всегда находить нужную страницу». ';actions=go('Убрать закладку в рюкзак','moving');break;
  case 'moving':title='Поезд трогается';line='Закладка в рюкзаке, а за окном уже мелькают ели. Самое время для второго взноса. Выбери удобную сумму, отложи её и поставь печать на карте.';actions=deposit(2);break;
- case 'evening':title='Огни за окном';line='За окном стемнело. Лея закрывает альбом, а в коридоре зажигают фонари. Давай посмотрим, что осталось на сегодня.';actions=go('Подвести итоги','night');break;
+ case 'evening':title='Перепутанные чемоданы';line='Поезд качнуло на повороте. Три чемодана съехали с полки, и теперь непонятно, где чей. Лея предлагает помочь. Послушай каждого пассажира и верни ему чемодан по метке на ручке.';actions=go('Разобрать чемоданы','luggage');break;
+ case 'luggage':{
+  const round=story.returnedBags||0,stop=luggageStops[round];
+  title='Вещи в купе · '+(round+1)+' из 3';line=story.hint||stop.owner+' говорит: '+stop.clue;
+  const returned=luggageStops.slice(0,round).map(x=>x.answer);
+  actions=luggageTags.map((tag,i)=>returned.includes(i)?'':btn(tag,'deliverLuggage('+round+','+i+')',true)).join('');
+  break
+ }
+ case 'luggageDone':title='Все вещи на месте';line='Лея достала краски, мальчик расставил шахматы, а проводник зажёг фонарь. Спасибо за помощь! Пока мы разбирали вещи, за окном стемнело. Пора посмотреть, сколько ты сегодня отложил.';actions=go('Посмотреть мои взносы','night');break;
  case 'night':title='Последний взнос на сегодня';line='Осталась третья печать. Выбери сумму, которую удобно отложить, и подтверди её после пополнения копилки.';actions=deposit(3);break;
  default:title='До завтра, '+name+'!';line=(state.stationTest?'Ты сегодня большой молодец! ':goodbyeSavings(m,3))+'Ты нашёл поезд и познакомился с Леей. Завтра по вагону проедет тележка со сладостями. Говорят, шоколадных лягушек в ней приходится держать под крышкой…';actions=state.stationTest?'':btn('Посмотреть карту','step(4)');break
  }
