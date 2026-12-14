@@ -792,8 +792,8 @@ function trolleyChapter(m){
  default:title='До завтра, '+name+'!';line=(test?'Ты сделал три взноса! ':goodbyeSavings(m,4))+'Мы успели пообедать и поймать беглянку. Завтра вместе войдём в Большой зал!';break
  }
  if(scene==='drawing')art='trolley-cabin.webp';
- if(['evening','done'].includes(scene))art='bag/nav-story.webp';
- const picture=scene==='card'||extra.includes('trolley-search')?'':'<img class="lea-art" src="'+art+'" alt="'+title+'">';
+ if(['evening','done'].includes(scene))art='9984b669f71963.webp';
+ const picture=scene==='card'||extra.includes('trolley-search')?'':'<img class="lea-art" style="height:clamp(110px,22vh,230px);object-fit:cover;object-position:center 38%" src="'+art+'" alt="'+title+'">';
  document.getElementById('journeyShell').innerHTML=(test?'<aside class="preview-banner">Тест главы 4 '+btn('Выйти из теста','delete state.trolleyTest;openJourney()',true)+'</aside>':'')+picture+'<section class="journey-paper"><div class="eyebrow">День 4 из 20</div><h2>'+title+'</h2>'+pipLine(line)+extra+'</section><div class="journey-actions">'+action+'</div>'
 }
 
