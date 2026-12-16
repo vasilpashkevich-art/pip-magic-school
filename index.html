@@ -155,6 +155,7 @@ body:has(.postMode){padding:0}
 /* Keep each collectible's copy in normal flow at every text scale. */
 .tip-card.tip-card{width:min(100%,340px);aspect-ratio:auto;height:auto;box-sizing:border-box;padding:0 0 18px;overflow:hidden;border:3px double #b98948;border-radius:16px;background:#f3dfb7;color:#332217}
 .tip-card.tip-card>img{display:block;width:100%;height:auto;max-height:105px;object-fit:contain;margin:12px auto}
+#app .tip-card .tip-copy :is(p,h3,small){color:#332217;overflow-wrap:anywhere}
 .tip-card .tip-copy{position:static;inset:auto;display:block;padding:0 clamp(16px,5vw,26px);text-align:center;overflow-wrap:anywhere}
 .tip-card .tip-copy h3{margin:0 0 10px;font:bold 1.35rem/1.2 Georgia,serif}
 .tip-card .tip-copy p{margin:0;font:1.05rem/1.45 Georgia,serif}
@@ -842,7 +843,7 @@ function trolleyChapter(m){
  extra='<div class="train-search"><img src="train/'+photo+'.webp" alt="'+title+'"><button class="train-target" aria-label="'+label+'" style="left:'+x+'%;top:'+y+'%" onclick="'+(scene==='frog'?'catchTrolleyFrog()':"trolleyMove('"+scene+"','"+next+"')")+'"></button></div><details><summary>Подсказка Пипа</summary>'+hint+'</details>';
  if(scene==='trail')extra+='<details><summary>Заглянуть под сиденье</summary>Под сиденьем лежит карандаш. «Мой! Спасибо!» — улыбается Лея.</details>';break}
  case 'window':title='Огонёк за стеклом';line='Лея заметила в тумане огонёк. Проведи пальцем по стеклу, чтобы рассмотреть его.';extra='<div class="train-window"><img src="train/lake.webp" alt="Вид из купе"><canvas tabindex="0" role="button" aria-label="Протереть стекло" id="trainFog"></canvas></div>';break;
- case 'card':title=trolleyCard.title;line='Поймали! Смотри, у неё под лапкой вторая карточка для твоей коллекции.';extra='<div class="tip-card"><img src="bag/cards.webp" alt="Карточка с золотой звездой"><p>'+trolleyCard.text+'</p></div><p>'+(test?'Карточка в тестовой коллекции':'Карточка сохранена в рюкзаке')+'</p>';action=go('Посмотреть в окно','window');break;
+ case 'card':title=trolleyCard.title;line='Поймали! Смотри, у неё под лапкой вторая карточка для твоей коллекции.';extra='<div class="tip-card"><img src="bag/cards.webp" alt="Карточка с золотой звездой"><div class="tip-copy"><p>'+trolleyCard.text+'</p></div></div><p>'+(test?'Карточка в тестовой коллекции':'Карточка сохранена в рюкзаке')+'</p>';action=go('Посмотреть в окно','window');break;
  case 'evening':title='Огни за озером';line='Посмотри в окно, '+name+'! Видишь золотые огни Хогвартса? Пока поезд подъезжает, выбери последнюю посильную сумму на сегодня. Отложи её в свою копилку и отметь на карте.';action=deposit;break;
  default:title='До завтра, '+name+'!';line=(test?'Ты сделал три взноса! ':goodbyeSavings(m,4))+'Мы успели пообедать и поймать беглянку. Завтра вместе войдём в Большой зал!';break
  }
