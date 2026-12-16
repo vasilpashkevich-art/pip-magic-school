@@ -134,8 +134,17 @@
   const menu = document.createElement('dialog');
   menu.id = 'pipSettings';
   menu.setAttribute('aria-labelledby','pipSettingsTitle');
-  menu.innerHTML = '<h2 id="pipSettingsTitle">Меню</h2><button type="button" id="pipToggle"></button><button type="button" id="pipBack">Вернуться в игру</button>';
+  menu.innerHTML = '<h2 id="pipSettingsTitle">Меню</h2><button type="button" id="pipToggle"></button><button type="button" id="pipLakeTest">Тест пятого дня</button><button type="button" id="pipBack">Вернуться в игру</button>';
   document.body.append(menu);
+  const lakeTestEntry = menu.querySelector('#pipLakeTest');
+  lakeTestEntry.onclick = () => { location.href = new URL('day-five-test.html', location.href).href; };
+  if (location.pathname.endsWith('/day-five-test.html')) {
+    lakeTestEntry.textContent = 'Пройти тест заново';
+    lakeTestEntry.onclick = () => {
+      for (const key of ['qa-lake-map-v1','qa-lake-game-v1','qa-lake-pip-position']) localStorage.removeItem(key);
+      location.reload();
+    };
+  }
   const trigger = document.createElement('button');
   trigger.type = 'button'; trigger.id = 'pipMenuOpen'; trigger.textContent = '☰ Меню';
   trigger.setAttribute('aria-haspopup','dialog');
