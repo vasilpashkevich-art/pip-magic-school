@@ -33,7 +33,24 @@
     burst(t+.035,.18,510,190,.48*level,.006);
     burst(t+.095,.12,1300,520,.10*level,.005);
   }
+  // A hard contact excites several metallic modes with different decay times.
+  function strikeCoin(delay, pitch, strength) {
+    const start = context.currentTime + delay;
+    burst(delay,.042,3600,900,.20*strength,.002);
+    [[1,.074,.42],[1.54,.050,.31],[2.37,.029,.21],[3.16,.018,.13]].forEach(([ratio,level,decay])=>{
+      const tone=context.createOscillator(), envelope=context.createGain();
+      tone.frequency.value=pitch*ratio;
+      envelope.gain.setValueAtTime(.0001,start);
+      envelope.gain.exponentialRampToValueAtTime(level*strength,start+.003);
+      envelope.gain.exponentialRampToValueAtTime(.0001,start+decay);
+      tone.connect(envelope); envelope.connect(context.destination);
+      tone.onended=()=>{tone.disconnect();envelope.disconnect();};
+      tone.start(start); tone.stop(start+decay);
+    });
+  }
+  let effectNumber=0;
   function play(effect) {
+    effectNumber++;
     if (!enabled || document.hidden || context?.state !== 'running') return;
     switch(effect) {
       case 'impact':
@@ -54,7 +71,10 @@
       case 'paper': [0,.10,.26].forEach(t=>burst(t,.22,3200,1300,.24,.045)); break;
       case 'rail': burst(0,.25,420,120,.32,.016); burst(.16,.18,510,170,.22,.018); break;
       case 'frog': burst(0,.14,520,180,.42,.02); break;
-      case 'coin': case 'bell':
+      case 'coin': strikeCoin(0,1570+Math.random()*180,.85); break;
+      case 'purchase': strikeCoin(0,1420,.9); strikeCoin(.082,1840,.74); strikeCoin(.16,1570,.52); break;
+      case 'deposit': strikeCoin(0,1330,.76); strikeCoin(.13,1670,.84); strikeCoin(.27,2040,.76); break;
+      case 'bell':
         [1800,2750,4010].forEach((f,i)=>burst(i*.013,.48-i*.08,f,f*.996,.35/(i+1),.005,22)); break;
       case 'click': latch(); break;
     }
@@ -128,7 +148,9 @@
   menu.querySelector('#pipBack').onclick = () => menu.close();
   menu.addEventListener('close',()=>{place();trigger.focus();sync();});
   document.addEventListener('click',e=>{
-    if(e.target.closest?.('button') && !menu.contains(e.target)) play('click');
+    if(!e.target.closest?.('button') || menu.contains(e.target)) return;
+    const before=effectNumber;
+    setTimeout(()=>{if(before===effectNumber) play('click');},0);
   },true);
   refresh();
 })();
