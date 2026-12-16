@@ -6,12 +6,15 @@
   const label = () => enabled ? 'Звук включён' : 'Включить звук';
   // Each stroke combines air displacement with a softer feather return.
   let air;
-  function burst(delay, duration, from, to, amplitude, attack, q = .8) {
+  function prepareAir() {
     if (!air || air.sampleRate !== context.sampleRate) {
       air = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
       const data = air.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
+  }
+  function burst(delay, duration, from, to, amplitude, attack, q = .8) {
+    prepareAir();
     const t = context.currentTime + delay;
     const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
     source.buffer = air;
@@ -33,6 +36,11 @@
   function play(effect) {
     if (!enabled || document.hidden || context?.state !== 'running') return;
     switch(effect) {
+      case 'impact':
+        burst(0,.15,470,100,.88,.002);
+        burst(0,.19,1900,1150,.31,.002,5);
+        burst(.026,.18,690,290,.24,.003);
+        break;
       case 'wing':
         [0,.32,.69,1.10,1.56,2.05].forEach((t,i) => {
           const force = [ .64,.9,1,.93,.74,.50 ][i];
@@ -67,7 +75,8 @@
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
-      context ||= new Audio();
+      context ||= new Audio({latencyHint:'interactive'});
+      prepareAir();
       if (context.state !== 'running') context.resume().then(sync).catch(() => {});
       else sync();
     } catch {}
