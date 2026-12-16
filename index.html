@@ -283,9 +283,12 @@ let rewardTimer=0,rewardBusy=false,rewardFocus=null;
 function rewardPersist(){safeStore.setItem(key,JSON.stringify(state));saveNotice()}
 function earnedCards(){return Array.isArray(state.tipCards)?state.tipCards.filter(id=>moneyTips.some(t=>t.id===id)):[]}
 function awardFirstFrog(){if(state.firstFrog)return false;state.firstFrog='unopened';state.stage=5;save();window.scrollTo?.({top:0});showFrogReward();return true}
-function showFrogReward(){if(!state.firstFrog)return;const d=document.getElementById('frogReward');rewardFocus=document.activeElement;if(!d.open)d.showModal();if(state.firstFrog==='opened'){showTip(state.lastTip||earnedCards()[0]);return}document.getElementById('rewardBody').innerHTML='<div class="eyebrow">Первый взнос · Награда</div><h2>Маленькое волшебство</h2>'+pipLine('Первая печать! Слышишь шорох? Открой коробку, пока лягушка не ускакала!',10)+'<div class="reward-stage"><button class="reward-box" aria-label="Открыть коробочку" onclick="openFrog()"><img src="'+rewardArt.closed+'" alt="Синяя коробочка с золотым узором и бордовым бантом"></button></div><button class="primary" onclick="openFrog()">Открыть коробочку</button><button class="secondary" onclick="closeReward()">Оставить в рюкзаке</button>';}
-function openFrog(){if(rewardBusy||state.firstFrog!=='unopened')return;rewardBusy=true;const owned=earnedCards(),pool=moneyTips.filter(t=>t.id!=='reserve-first'&&!owned.includes(t.id)),tip=(pool.length?pool:moneyTips)[Math.floor(Math.random()*(pool.length||moneyTips.length))];state.tipCards=Array.from(new Set([...owned,tip.id]));state.lastTip=tip.id;state.firstFrog='opened';rewardPersist();document.getElementById('rewardBody').innerHTML='<div class="eyebrow">Шоколадная лягушка</div><h2>Лови свой совет!</h2><div class="reward-stage"><img class="reward-box reward-opened" src="'+rewardArt.opened+'" alt="Открытая коробочка"><img class="reward-frog" src="'+rewardArt.frog+'" alt="Шоколадная лягушка выпрыгивает">'+Array.from({length:12},(_,i)=>'<span class="reward-spark" style="--x:'+ (15+i*6)+'%;--delay:'+(.2+i*.05)+'s">✦</span>').join('')+'</div><p role="status">Коробочка раскрывается…</p><button class="secondary" onclick="finishFrog()">Показать карточку</button>';rewardTimer=setTimeout(finishFrog,2200)}
-function finishFrog(){clearTimeout(rewardTimer);rewardBusy=false;showTip(state.lastTip)}
+function frogBox(action){return '<div class="reward-stage"><button class="reward-box" aria-label="Открыть коробочку" onclick="'+action+'"><img src="'+rewardArt.closed+'" alt="Синяя коробочка с золотым узором и бордовым бантом"></button></div><button class="primary" onclick="'+action+'">Открыть коробочку</button>'}
+function showFrogReward(){if(!state.firstFrog)return;const d=document.getElementById('frogReward');rewardFocus=document.activeElement;if(!d.open)d.showModal();if(state.firstFrog==='opened'){showTip(state.lastTip||earnedCards()[0]);return}document.getElementById('rewardBody').innerHTML='<div class="eyebrow">Первый взнос · Награда</div><h2>Маленькое волшебство</h2>'+pipLine('Первая печать! Слышишь шорох? Открой коробку, пока лягушка не ускакала!',10)+''+frogBox('openFrog()')+'<button class="secondary" onclick="closeReward()">Оставить в рюкзаке</button>';}
+function openFrog(){if(rewardBusy||state.firstFrog!=='unopened')return;rewardBusy=true;const owned=earnedCards(),pool=moneyTips.filter(t=>t.id!=='reserve-first'&&!owned.includes(t.id)),tip=(pool.length?pool:moneyTips)[Math.floor(Math.random()*(pool.length||moneyTips.length))];state.tipCards=Array.from(new Set([...owned,tip.id]));state.lastTip=tip.id;state.firstFrog='opened';rewardPersist();animateFrogGift(()=>showTip(state.lastTip))}
+let frogReveal;
+function animateFrogGift(reveal){frogReveal=reveal;rewardBusy=true;const dialog=document.getElementById('frogReward');if(!dialog.open)dialog.showModal();document.getElementById('rewardBody').innerHTML='<div class="eyebrow">Шоколадная лягушка</div><h2>Лови свой совет!</h2><div class="reward-stage"><img class="reward-box reward-opened" src="'+rewardArt.opened+'" alt="Открытая коробочка"><img class="reward-frog" src="'+rewardArt.frog+'" alt="Шоколадная лягушка выпрыгивает">'+Array.from({length:12},(_,i)=>'<span class="reward-spark" style="--x:'+ (15+i*6)+'%;--delay:'+(.2+i*.05)+'s">✦</span>').join('')+'</div><p role="status">Коробочка раскрывается…</p><button class="secondary" onclick="finishFrog()">Показать карточку</button>';rewardTimer=setTimeout(finishFrog,2200)}
+function finishFrog(){clearTimeout(rewardTimer);rewardBusy=false;const reveal=frogReveal;frogReveal=null;if(reveal)reveal()}
 function showTip(id){const tip=moneyTips.find(t=>t.id===id);if(!tip)return;const d=document.getElementById('frogReward');if(!d.open)d.showModal();document.getElementById('rewardBody').innerHTML='<div class="eyebrow">Коллекция полезных привычек</div>'+pipCardFace(tip)+'<button class="primary" onclick="closeReward();menuGo(&quot;bag&quot;)">Посмотреть в рюкзаке</button><button class="secondary" onclick="closeReward()">Вернуться к игре</button>';if(!firstDayDone()&&state.firstFrog)document.getElementById('rewardBody').innerHTML=document.getElementById('rewardBody').innerHTML.split('<button')[0]+'<button class="primary" onclick="closeReward();step(4)">Выбрать второй взнос</button>'}
 function closeReward(){clearTimeout(rewardTimer);rewardBusy=false;const d=document.getElementById('frogReward');d.classList.add('reward-closing');setTimeout(()=>{d.close();d.classList.remove('reward-closing');if(rewardFocus?.isConnected)rewardFocus.focus();checkBridge()},180)}
 function bagItem(art,title,subtitle,action,{fresh=false,featured=false,locked=false}={}){
@@ -788,8 +791,16 @@ const trolleyCard=pipCardCatalog.find(card=>card.id==='reserve-first');
 moneyTips.push(trolleyCard);
 function catchTrolleyFrog(){
  if(!atTrolley()||trolleyStory().scene!=='frog')return;
- window.pipAudio?.play('frog');if(!state.trolleyTest)state.tipCards=[...new Set([...earnedCards(),trolleyCard.id])];
- trolleyMove('frog','card')
+ window.pipAudio?.play('frog');trolleyMove('frog','giftBox')
+}
+function openTrolleyGift(){
+ if(rewardBusy||!atTrolley()||trolleyStory().scene!=='giftBox')return;
+ animateFrogGift(()=>{
+  document.getElementById('frogReward').close();
+  if(!atTrolley()||trolleyStory().scene!=='giftBox')return;
+  if(!state.trolleyTest)state.tipCards=[...new Set([...earnedCards(),trolleyCard.id])];
+  trolleyMove('giftBox','card');
+ })
 }
 function startTrolleyTest(){state.trolleyTest={scene:'morning',coins:0,marks:0};openJourney()}
 const trainGoods=['Леденец','Коробочка конфет','Сахарные перья'];
@@ -843,13 +854,14 @@ function trolleyChapter(m){
  extra='<div class="train-search"><img src="train/'+photo+'.webp" alt="'+title+'"><button class="train-target" aria-label="'+label+'" style="left:'+x+'%;top:'+y+'%" onclick="'+(scene==='frog'?'catchTrolleyFrog()':"trolleyMove('"+scene+"','"+next+"')")+'"></button></div><details><summary>Подсказка Пипа</summary>'+hint+'</details>';
  if(scene==='trail')extra+='<details><summary>Заглянуть под сиденье</summary>Под сиденьем лежит карандаш. «Мой! Спасибо!» — улыбается Лея.</details>';break}
  case 'window':title='Огонёк за стеклом';line='Лея заметила в тумане огонёк. Проведи пальцем по стеклу, чтобы рассмотреть его.';extra='<div class="train-window"><img src="train/lake.webp" alt="Вид из купе"><canvas tabindex="0" role="button" aria-label="Протереть стекло" id="trainFog"></canvas></div>';break;
+ case 'giftBox':title='Подарочная коробочка';line='Поймали! Посмотрим, какую карточку принесла лягушка?';extra=frogBox('openTrolleyGift()');action='';break;
  case 'card':title=trolleyCard.title;line='Поймали! Смотри, у неё под лапкой вторая карточка для твоей коллекции.';extra=''+pipCardFace(trolleyCard)+'<p>'+(test?'Карточка в тестовой коллекции':'Карточка сохранена в рюкзаке')+'</p>';action=go('Посмотреть в окно','window');break;
  case 'evening':title='Огни за озером';line='Посмотри в окно, '+name+'! Видишь золотые огни Хогвартса? Пока поезд подъезжает, выбери последнюю посильную сумму на сегодня. Отложи её в свою копилку и отметь на карте.';action=deposit;break;
  default:title='До завтра, '+name+'!';line=(test?'Ты сделал три взноса! ':goodbyeSavings(m,4))+'Мы успели пообедать и поймать беглянку. Завтра вместе войдём в Большой зал!';break
  }
 
  if(['evening','done'].includes(scene))art='train/lake.webp';
- const picture=['card','window','sweets','trail','curtain','scarf','frog'].includes(scene)?'':'<img class="lea-art" style="height:clamp(110px,22vh,230px);object-fit:cover;object-position:center 38%" src="'+art+'" alt="'+title+'">';
+ const picture=['giftBox','card','window','sweets','trail','curtain','scarf','frog'].includes(scene)?'':'<img class="lea-art" style="height:clamp(110px,22vh,230px);object-fit:cover;object-position:center 38%" src="'+art+'" alt="'+title+'">';
  document.getElementById('journeyShell').innerHTML=(test?'<aside class="preview-banner">Тест главы 4 '+btn('Выйти из теста','delete state.trolleyTest;openJourney()',true)+'</aside>':'')+picture+'<section class="journey-paper" data-pip-train><div class="eyebrow">День 4 из 20</div><h2>'+title+'</h2>'+pipLine(line)+extra+'</section><div class="journey-actions">'+action+'</div>'
  if(scene==='window')mountTrainFog();
 }
