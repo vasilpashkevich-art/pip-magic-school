@@ -93,3 +93,6 @@
 #app:has(.pack-open) #gameMenu .art-1{background-image:url(bag/nav-map.webp)}
 #app:has(.pack-open) #gameMenu .art-2{background-image:url(bag/nav-bank.webp)}
 #app:has(.pack-open) #gameMenu .art-3{background-image:url(bag/nav-bag.webp)}
+
+/* Pip appears within the scene or dialogue. */
+#app #companion { display: none !important; }
