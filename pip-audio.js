@@ -134,17 +134,28 @@
   const menu = document.createElement('dialog');
   menu.id = 'pipSettings';
   menu.setAttribute('aria-labelledby','pipSettingsTitle');
-  menu.innerHTML = '<h2 id="pipSettingsTitle">Меню</h2><button type="button" id="pipToggle"></button><button type="button" id="pipLakeTest">Тест пятого дня</button><button type="button" id="pipBack">Вернуться в игру</button>';
+  menu.innerHTML = '<h2 id="pipSettingsTitle">Меню</h2><div id="pipMain"><button type="button" id="pipToggle"></button><button type="button" id="pipTests">Тесты глав</button><button type="button" id="pipBack">Вернуться в игру</button></div><div id="pipChapters" hidden></div>';
   document.body.append(menu);
-  const lakeTestEntry = menu.querySelector('#pipLakeTest');
-  lakeTestEntry.onclick = () => { location.href = new URL('day-five-test.html', location.href).href; };
-  if (location.pathname.endsWith('/day-five-test.html')) {
-    lakeTestEntry.textContent = 'Пройти тест заново';
-    lakeTestEntry.onclick = () => {
-      for (const key of ['qa-lake-map-v1','qa-lake-game-v1','qa-lake-pip-position']) localStorage.removeItem(key);
-      location.reload();
-    };
+  const chapters=menu.querySelector('#pipChapters'),main=menu.querySelector('#pipMain'),heading=menu.querySelector('h2');
+  function selectView(testing){
+    chapters.hidden=!testing;main.hidden=testing;heading.textContent=testing?'Тесты глав':'Меню';
   }
+  function entry(parent,label,action){
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=action;parent.append(button);
+  }
+  ['Первый снег','Сборы в школу','Хогвартс-экспресс','Шоколадная лягушка','Огни на озере'].forEach((name,index)=>{
+    const day=index+1;
+    entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('day-five-test.html?day='+day,location.href).href;});
+  });
+  entry(chapters,'Назад',()=>{selectView(false);menu.querySelector('#pipTests').focus()});
+  if(window.testChapter){
+    entry(main,'Начать тест заново',()=>{
+      for(const suffix of ['map-v1','game-v1','pip-position'])localStorage.removeItem(window.testPrefix+suffix);
+      location.reload();
+    });
+    entry(main,'В основную игру',()=>{location.href=new URL('index.html',location.href).href});
+  }
+  menu.querySelector('#pipTests').onclick=()=>{selectView(true);chapters.firstElementChild.focus()};
   const trigger = document.createElement('button');
   trigger.type = 'button'; trigger.id = 'pipMenuOpen'; trigger.textContent = '☰ Меню';
   trigger.setAttribute('aria-haspopup','dialog');
@@ -164,7 +175,7 @@
   }
   place();
   new MutationObserver(place).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
-  trigger.onclick = () => { menuLabel(); menu.showModal(); sync(); };
+  trigger.onclick = () => { selectView(false); menuLabel(); menu.showModal(); sync(); };
   sound.onclick = () => { toggle(); menuLabel(); };
   menu.querySelector('#pipBack').onclick = () => menu.close();
   menu.addEventListener('close',()=>{place();trigger.focus();sync();});
