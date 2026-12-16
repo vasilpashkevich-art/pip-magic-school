@@ -69,7 +69,15 @@
       case 'board': [0,.11,.25].forEach(t => latch(t,.58)); break;
       case 'stamp': burst(0,.22,350,95,.9,.008); burst(.02,.13,880,360,.22,.006); break;
       case 'paper': [0,.10,.26].forEach(t=>burst(t,.22,3200,1300,.24,.045)); break;
-      case 'rail': burst(0,.25,420,120,.32,.016); burst(.16,.18,510,170,.22,.018); break;
+      case 'rail':
+        burst(0,.28,850,230,.16,.025); burst(.18,.22,720,190,.12,.025);
+        burst(.37,.14,390,125,.22,.006); burst(.49,.12,320,140,.17,.006); break;
+      case 'platform':
+        burst(0,1.15,2900,650,.22,.11);
+        burst(.10,.82,845,830,.30,.13,32); burst(.11,.76,1250,1230,.17,.12,28); break;
+      case 'hop':
+        burst(0,.12,1200,650,.20,.012); burst(.22,.15,470,180,.46,.006);
+        burst(.245,.085,1800,780,.14,.003); break;
       case 'frog': burst(0,.14,520,180,.42,.02); break;
       case 'coin': strikeCoin(0,1570+Math.random()*180,.85); break;
       case 'purchase': strikeCoin(0,1420,.9); strikeCoin(.082,1840,.74); strikeCoin(.16,1570,.52); break;
@@ -152,5 +160,6 @@
     const before=effectNumber;
     setTimeout(()=>{if(before===effectNumber) play('click');},0);
   },true);
+  document.addEventListener('animationstart',e=>{if(e.animationName==='frogLeap' && e.target.matches('.reward-frog')) play('hop');});
   refresh();
 })();
