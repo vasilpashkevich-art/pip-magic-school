@@ -41,3 +41,11 @@
 }
 #bridge .day-one-ending{background:var(--panel);display:block;height:auto;min-height:0;padding:0}
 .day-one-ending .study-frame{display:block;width:100%;height:auto}
+
+/* The intro and its room sequence are exclusive screens, including on replay. */
+#app:has(> #intro:not(.hidden)) > :not(#intro) {
+ display:none !important;
+}
+#app:has(> #intro:not(.hidden)) {
+ background:#101c2a;
+}
