@@ -41,8 +41,9 @@ const pipCardCatalog=[
   },
   {
     "id": "place",
-    "title": "Свой дом для монет",
-    "text": "Выбери одно место для накоплений. Клади туда каждый взнос."
+    "title": "Автокопилка",
+    "text": "Настрой в банке автоперевод в копилку на день зарплаты. Выбери сумму, которую тебе удобно откладывать.",
+    "emblem": "place"
   },
   {
     "id": "mark",
@@ -111,8 +112,9 @@ const pipCardCatalog=[
   },
   {
     "id": "expense",
-    "title": "Куда ушли деньги?",
-    "text": "Вечером запиши три сегодняшние траты. Какая из них порадовала тебя больше всего?"
+    "title": "Дневник бюджета",
+    "text": "Записывай все доходы и расходы. В конце недели посмотри, куда ушли деньги и сколько осталось на твою цель.",
+    "emblem": "expense"
   },
   {
     "id": "repeat",
@@ -131,8 +133,9 @@ const pipCardCatalog=[
   },
   {
     "id": "backup",
-    "title": "Про запас",
-    "text": "Отложи немного на неожиданности. Например, на проезд, если пойдёт дождь."
+    "title": "Финансовая подушка",
+    "text": "Сначала собери запас на один-два месяца обычных расходов. Эти деньги выручат, если доход вдруг пропадёт.",
+    "emblem": "backup"
   },
   {
     "id": "restart",
@@ -150,4 +153,9 @@ const pipCardCatalog=[
     "text": "Вспомни, что помогало тебе копить. Выбери одну привычку для следующей цели."
   }
 ];
-function pipCardFace(card){return '<article class="pip-collectible"><div><h3>'+card.title+'</h3><p>'+card.text+'</p></div></article>'}
+const pipEmblems={"backup":"<path d=\"M17 33q-7-10 1-12l10 5q22-7 44 0l10-5q7 2 0 13 5 13 0 24 7 11 0 12l-10-5q-24 8-44 0l-10 5q-7-2 0-13-5-10-1-24Z\" fill=\"url(#gold-backup)\"/><path d=\"M23 32q26-8 52 0m-52 27q24 8 52 0M49 38l4 6 6 2-6 3-4 6-3-6-6-3 6-2Z\" fill=\"none\"/>","expense":"<path d=\"M18 22q16-6 31 1 14-7 31-2v47q-17-4-31 2-15-6-31-2Z\" fill=\"url(#gold-expense)\"/><path d=\"M49 25v40m-25-32q9-2 18 2m-18 7q9-2 18 2m-18 7q9-2 18 2\" fill=\"none\"/><path d=\"m58 56 4-13 18-25q6-5 10 1l-20 27Z\" fill=\"url(#gold-expense)\"/>","place":"<path d=\"M19 48q-7-1-5-7 3-4 6 0m1 9q-1-20 23-22 13-2 23 5l9-7 1 12 7 6 5 1v13l-9 2-7 9h-8l-1-6q-12 5-24 0l-2 7h-8l-2-10q-8-4-8-10Z\" fill=\"url(#gold-place)\"/><circle cx=\"73\" cy=\"44\" r=\"2\" fill=\"#382116\"/><path d=\"M40 35h16\"/><circle cx=\"48\" cy=\"17\" r=\"9\" fill=\"url(#gold-place)\"/><path d=\"m48 12 3 5-3 4-3-4Z\" fill=\"#936123\"/>"};
+function pipCardFace(card){
+  const id=card.emblem;
+  const emblem=id ? '<svg aria-hidden="true" viewBox="0 0 100 90" width="104" height="94"><defs><linearGradient id="gold-'+id+'" x2=".8" y2="1"><stop stop-color="#fff0a5"/><stop offset=".48" stop-color="#daa850"/><stop offset="1" stop-color="#98632c"/></linearGradient></defs><g stroke="#704719" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+pipEmblems[id]+'</g></svg>' : '';
+  return '<article id="card-'+card.id+'" class="pip-collectible'+(id?' illustrated':'')+'"><div>'+emblem+'<h3>'+card.title+'</h3><p>'+card.text+'</p></div></article>';
+}
