@@ -668,6 +668,7 @@ function stationStory(){return state.stationTest || (state.stationStory??={})}
 function stationNext(from,to){
  if(!atStation()||(stationStory().scene||'welcome')!==from)return;
  if(from==='portrait'&&to==='moving'){if(state.stationTest)state.stationTest.bookmark=true;else state.leaBookmark=true}
+ if(to==='platform')window.pipAudio?.play('platform');
  if(to==='foundTrack')window.pipAudio?.play('board');stationStory().scene=to;delete stationStory().hint;save()
 }
 function startStationTest(){
@@ -752,7 +753,7 @@ function trolleyDeposit(){
 }
 function trolleyMove(from,to){
  if(!atTrolley()||trolleyStory().scene!==from)return;
- trolleyStory().scene=to;save()
+ trolleyStory().scene=to;if(to==='escape')window.pipAudio?.play('hop');save()
 }
 function trolleyCoin(){
  const s=trolleyStory();
@@ -922,4 +923,4 @@ if(state.planAnswer==='fare'&&depositCount(restoredMap,2)>=2)state.dayTwoDone=tr
 initEconomy();
 
 render();checkBridge();if(state.dreamActive&&state.dream)dreamStart();else if(state.mapIntro&&state.stage===4)mapLesson();if(!state.introSeen&&state.stage===0)startIntro();offerRestart();
-</script><script src="pip-audio.js?v=coins3"></script><script src="cloud.js?v=save-status"></script></body></html>
+</script><script src="pip-audio.js?v=locations"></script><script src="cloud.js?v=save-status"></script></body></html>
