@@ -69,6 +69,10 @@
       case 'board': [0,.11,.25].forEach(t => latch(t,.58)); break;
       case 'stamp': burst(0,.22,350,95,.9,.008); burst(.02,.13,880,360,.22,.006); break;
       case 'paper': [0,.10,.26].forEach(t=>burst(t,.22,3200,1300,.24,.045)); break;
+      case 'water': [0,.38,.84].forEach(t=>burst(t,.60,1100,270,.13,.14)); break;
+      case 'oar': burst(0,.35,1550,380,.24,.055);burst(.17,.37,590,160,.17,.10);break;
+      case 'gate': latch();burst(.11,1.10,380,100,.42,.12,3);burst(.24,.86,760,310,.18,.13,4);break;
+      case 'distantBell': [540,1090,1625].forEach((f,i)=>burst(0,.95,f,f*.996,.19/(i+1),.012,26));break;
       case 'rail':
         burst(0,.28,850,230,.16,.025); burst(.18,.22,720,190,.12,.025);
         burst(.37,.14,390,125,.22,.006); burst(.49,.12,320,140,.17,.006); break;
