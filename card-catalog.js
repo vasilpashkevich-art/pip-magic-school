@@ -117,9 +117,10 @@ const pipCardCatalog=[
     "emblem": "expense"
   },
   {
-    "id": "repeat",
-    "title": "Цена за неделю",
-    "text": "Булочка стоит 2 монеты. По одной в пять учебных дней — уже 10. Учти это в плане."
+    "id": "compound",
+    "title": "Сложный процент",
+    "text": "Оставляй доход в деле, и он тоже начнёт приносить доход. Если каждый год получать 10%, то за 7 лет 100 монет превратятся почти в 195.",
+    "emblem": "compound"
   },
   {
     "id": "gift",
@@ -153,7 +154,7 @@ const pipCardCatalog=[
     "text": "Вспомни, что помогало тебе копить. Выбери одну привычку для следующей цели."
   }
 ];
-const pipEmblems={"backup":"<path d=\"M17 33q-7-10 1-12l10 5q22-7 44 0l10-5q7 2 0 13 5 13 0 24 7 11 0 12l-10-5q-24 8-44 0l-10 5q-7-2 0-13-5-10-1-24Z\" fill=\"url(#gold-backup)\"/><path d=\"M23 32q26-8 52 0m-52 27q24 8 52 0M49 38l4 6 6 2-6 3-4 6-3-6-6-3 6-2Z\" fill=\"none\"/>","expense":"<path d=\"M18 22q16-6 31 1 14-7 31-2v47q-17-4-31 2-15-6-31-2Z\" fill=\"url(#gold-expense)\"/><path d=\"M49 25v40m-25-32q9-2 18 2m-18 7q9-2 18 2m-18 7q9-2 18 2\" fill=\"none\"/><path d=\"m58 56 4-13 18-25q6-5 10 1l-20 27Z\" fill=\"url(#gold-expense)\"/>","place":"<path d=\"M19 48q-7-1-5-7 3-4 6 0m1 9q-1-20 23-22 13-2 23 5l9-7 1 12 7 6 5 1v13l-9 2-7 9h-8l-1-6q-12 5-24 0l-2 7h-8l-2-10q-8-4-8-10Z\" fill=\"url(#gold-place)\"/><circle cx=\"73\" cy=\"44\" r=\"2\" fill=\"#382116\"/><path d=\"M40 35h16\"/><circle cx=\"48\" cy=\"17\" r=\"9\" fill=\"url(#gold-place)\"/><path d=\"m48 12 3 5-3 4-3-4Z\" fill=\"#936123\"/>"};
+const pipEmblems={"compound":"<path d=\"M27 72 66 13l7 5-39 59Z\" fill=\"url(#gold-compound)\"/><g fill=\"url(#gold-compound)\" fill-rule=\"evenodd\"><path d=\"M33 14a14 14 0 1 1 0 28 14 14 0 1 1 0-28zm0 8a6 6 0 1 0 0 12 6 6 0 1 0 0-12Z\"/><path d=\"M69 48a14 14 0 1 1 0 28 14 14 0 1 1 0-28zm0 8a6 6 0 1 0 0 12 6 6 0 1 0 0-12Z\"/></g>","backup":"<path d=\"M17 33q-7-10 1-12l10 5q22-7 44 0l10-5q7 2 0 13 5 13 0 24 7 11 0 12l-10-5q-24 8-44 0l-10 5q-7-2 0-13-5-10-1-24Z\" fill=\"url(#gold-backup)\"/><path d=\"M23 32q26-8 52 0m-52 27q24 8 52 0M49 38l4 6 6 2-6 3-4 6-3-6-6-3 6-2Z\" fill=\"none\"/>","expense":"<path d=\"M18 22q16-6 31 1 14-7 31-2v47q-17-4-31 2-15-6-31-2Z\" fill=\"url(#gold-expense)\"/><path d=\"M49 25v40m-25-32q9-2 18 2m-18 7q9-2 18 2m-18 7q9-2 18 2\" fill=\"none\"/><path d=\"m58 56 4-13 18-25q6-5 10 1l-20 27Z\" fill=\"url(#gold-expense)\"/>","place":"<path d=\"M19 48q-7-1-5-7 3-4 6 0m1 9q-1-20 23-22 13-2 23 5l9-7 1 12 7 6 5 1v13l-9 2-7 9h-8l-1-6q-12 5-24 0l-2 7h-8l-2-10q-8-4-8-10Z\" fill=\"url(#gold-place)\"/><circle cx=\"73\" cy=\"44\" r=\"2\" fill=\"#382116\"/><path d=\"M40 35h16\"/><circle cx=\"48\" cy=\"17\" r=\"9\" fill=\"url(#gold-place)\"/><path d=\"m48 12 3 5-3 4-3-4Z\" fill=\"#936123\"/>"};
 function pipCardFace(card){
   const id=card.emblem;
   const emblem=id ? '<svg aria-hidden="true" viewBox="0 0 100 90" width="104" height="94"><defs><linearGradient id="gold-'+id+'" x2=".8" y2="1"><stop stop-color="#fff0a5"/><stop offset=".48" stop-color="#daa850"/><stop offset="1" stop-color="#98632c"/></linearGradient></defs><g stroke="#704719" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+pipEmblems[id]+'</g></svg>' : '';
