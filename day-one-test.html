@@ -419,7 +419,7 @@ function shortageActions(){return journeyButton('Открыть карту · +1
 function buySchoolItem(confirmed=false){if(!dayTwoReady())return;const p=schoolPurchasePlan(shopCategory,shopVariant);if(!p.ok){renderJourney();return}if(p.balance<p.reserve&&!confirmed){showMenuSheet('<h2>Хватит ли на дорогу?</h2><p>После покупки останется '+coinText(p.balance)+'. На остальные необходимые вещи и билет нужно '+p.reserve+'. Не хватает '+(p.reserve-p.balance)+'.</p><p>Можно пересмотреть покупки или получить 10 монет за дополнительный посильный взнос.</p><div class="journey-actions">'+journeyButton('Всё равно купить','closeMenuSheet();buySchoolItem(true)')+journeyButton('Выбрать другой вариант','closeMenuSheet()',true)+'</div>');return}const old=schoolInventory()[shopCategory];state.schoolItems={...schoolInventory(),[shopCategory]:shopVariant};if(old!==shopVariant){state.packed=state.packed||{};delete state.packed[shopCategory];state.dayTwoDone=false}journeyView='home';journeyNotice=purchaseNotice(schoolGoods[shopCategory]);save()}
 function returnSchoolItem(k){if(!dayTwoReady()||!schoolGoods[k])return;state.schoolItems=schoolInventory();delete state.schoolItems[k];state.packed=state.packed||{};delete state.packed[k];state.dayTwoDone=false;save()}
 function packingControls(){const inv=schoolInventory();return '<p>Нажми на каждую купленную вещь, чтобы уложить её.</p><div class="packing-controls">'+Object.keys(inv).map(k=>journeyButton(state.packed?.[k]?'✓ '+schoolGoods[k].title+' '+schoolGoods[k].packed:'Уложить '+schoolGoods[k].object,'packSchoolItem(&quot;'+k+'&quot;)',true,!!state.packed?.[k])).join('')+'</div>'}
-function packSchoolItem(k){if(!dayTwoReady()||!(k in schoolInventory()))return;state.packed=state.packed||{};state.packed[k]=true;save()}
+function packSchoolItem(k){if(!dayTwoReady()||!(k in schoolInventory()))return;state.packed=state.packed||{};state.packed[k]=true;if(allPacked())state.trunkAwaitingClose=true;save()}
 function allPacked(){return Object.keys(schoolGoods).every(k=>(k in schoolInventory())&&state.packed?.[k])}
 function openDayTwoFinal(){if(!dayTwoReady())return;if(!allPacked()){openJourney('trunk');return}if(!state.trainTicket){openJourney('ticket');return}journeyView='final';step(5)}
 const fareCoins=[5,8,12,17,8];
@@ -874,13 +874,13 @@ function guidedJourney(){
   const cards=g.variants.map((v,i)=>'<button class="journey-choice" onclick="choosePurchase(&quot;'+k+'&quot;,'+i+')" '+(schoolBalance()<v.price?'disabled':'')+'><img src="'+journeyArt[k+i]+'" alt=""><strong>'+v.name+'</strong><span>Купить за '+v.price+'</span><small>Останется '+(schoolBalance()-v.price)+'</small></button>').join('');
   guidedPanel(g.shop,'<p>В кошельке: '+schoolBalance()+' галеонов.</p><div class="journey-shop-grid">'+cards+'</div>',schoolBalance()<g.variants[0].price?journeyButton('Забрать монеты из ячейки','showMagicBank()'):'');return true
  }
- if(!allPacked()){
+ if(!allPacked()||state.trunkAwaitingClose){
   const packingKey=state.chapterTwoPreview?'previewPacking':'packingStarted';
   if(!state[packingKey]&&!Object.values(state.packed||{}).some(Boolean)){
    guidedPanel('Покупки собраны!',pipLine('Вот и последняя покупка! Откроем чемодан и аккуратно уложим мантию, учебники и палочку.'),journeyButton('Открыть чемодан','state.'+packingKey+'=true;save()'));return true
   }
   const next=Object.keys(inv).find(x=>!state.packed?.[x]);
-  guidedPanel('Уложи вещи в чемодан','<div class="packed-case"><img src="trunk-open.webp" alt="Открытый чемодан">'+Object.keys(inv).filter(x=>state.packed?.[x]).map(x=>'<img src="packed-'+x+'.webp" alt="">').join('')+'</div>',journeyButton('Уложить '+schoolGoods[next].object,'packSchoolItem(&quot;'+next+'&quot;)'));return true
+  guidedPanel(next?'Уложи вещи в чемодан':'Чемодан собран','<div class="packed-case"><img src="trunk-open.webp" alt="Открытый чемодан">'+Object.keys(inv).filter(x=>state.packed?.[x]).map(x=>'<img src="packed-'+x+'.webp" alt="">').join('')+'</div>',!next?journeyButton('Закрыть чемодан','state.trunkAwaitingClose=false;save()'):journeyButton('Уложить '+schoolGoods[next].object,'packSchoolItem(&quot;'+next+'&quot;)'));return true
  }
  if(!state.trainTicket){
   if(!ticketGift()&&m.done.every(Boolean)){state.ticketGrant=true;rewardPersist()}
