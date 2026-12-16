@@ -69,6 +69,10 @@
       case 'board': [0,.11,.25].forEach(t => latch(t,.58)); break;
       case 'stamp': burst(0,.22,350,95,.9,.008); burst(.02,.13,880,360,.22,.006); break;
       case 'paper': [0,.10,.26].forEach(t=>burst(t,.22,3200,1300,.24,.045)); break;
+      case 'hearth': [0,.16,.29,.54].forEach(t=>burst(t,.11,1600,380,.24,.003));break;
+      case 'tower': burst(0,1.0,720,510,.16,.22,4);break;
+      case 'tea': [0,.12,.24,.36,.48].forEach(t=>burst(t,.20,2250,780,.14,.025));break;
+      case 'underwater': burst(0,.85,380,100,.42,.18);break;
       case 'water': [0,.38,.84].forEach(t=>burst(t,.60,1100,270,.13,.14)); break;
       case 'oar': burst(0,.35,1550,380,.24,.055);burst(.17,.37,590,160,.17,.10);break;
       case 'gate': latch();burst(.11,1.10,380,100,.42,.12,3);burst(.24,.86,760,310,.18,.13,4);break;
@@ -143,7 +147,7 @@
   function entry(parent,label,action){
     const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=action;parent.append(button);
   }
-  ['Первый снег','Сборы в школу','Хогвартс-экспресс','Шоколадная лягушка','Огни на озере'].forEach((name,index)=>{
+  ['Первый снег','Сборы в школу','Хогвартс-экспресс','Шоколадная лягушка','Огни на озере','Твой факультет'].forEach((name,index)=>{
     const day=index+1;
     entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('day-five-test.html?day='+day,location.href).href;});
   });
