@@ -4,44 +4,52 @@
   let enabled = false, context, rhythm;
   try { enabled = localStorage.getItem(key) === 'yes'; } catch {}
   const label = () => enabled ? 'Звук включён' : 'Включить звук';
-  function voice(hz, endHz, seconds, volume, delay = 0, wave = 'sine') {
-    const start = context.currentTime + delay;
-    const oscillator = context.createOscillator(), gain = context.createGain();
-    oscillator.type = wave;
-    oscillator.frequency.setValueAtTime(hz, start);
-    oscillator.frequency.exponentialRampToValueAtTime(endHz, start + seconds);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
-    oscillator.connect(gain); gain.connect(context.destination);
-    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    oscillator.start(start); oscillator.stop(start + seconds);
+  // Each stroke combines air displacement with a softer feather return.
+  let air;
+  function burst(delay, duration, from, to, amplitude, attack, q = .8) {
+    if (!air || air.sampleRate !== context.sampleRate) {
+      air = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+      const data = air.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const t = context.currentTime + delay;
+    const source = context.createBufferSource(), filter = context.createBiquadFilter(), gain = context.createGain();
+    source.buffer = air;
+    filter.type = 'bandpass'; filter.Q.value = q;
+    filter.frequency.setValueAtTime(from,t);
+    filter.frequency.exponentialRampToValueAtTime(to,t+duration);
+    gain.gain.setValueAtTime(.00001,t);
+    gain.gain.linearRampToValueAtTime(amplitude,t+attack);
+    gain.gain.exponentialRampToValueAtTime(.00001,t+duration);
+    source.connect(filter); filter.connect(gain); gain.connect(context.destination);
+    source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+    source.start(t, Math.random() * .8, duration);
   }
-  function rustle(seconds, frequency, volume, delay = 0) {
-    const start = context.currentTime + delay, rate = context.sampleRate;
-    const buffer = context.createBuffer(1, Math.ceil(rate * seconds), rate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-    const source = context.createBufferSource(), tone = context.createBiquadFilter(), gain = context.createGain();
-    source.buffer = buffer; tone.type = 'bandpass'; tone.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + seconds * 0.22);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + seconds);
-    source.connect(tone); tone.connect(gain); gain.connect(context.destination);
-    source.onended = () => { source.disconnect(); tone.disconnect(); gain.disconnect(); };
-    source.start(start);
+  function latch(t = 0, level = 1) {
+    burst(t,.10,1600,730,.23*level,.004);
+    burst(t+.035,.18,510,190,.48*level,.006);
+    burst(t+.095,.12,1300,520,.10*level,.005);
   }
   function play(effect) {
     if (!enabled || document.hidden || context?.state !== 'running') return;
-    if (effect === 'hinge') voice(230, 120, .33, .035, 0, 'triangle');
-    if (effect === 'wing') for (const delay of [0,.16,.32]) rustle(.18, 650, .14, delay);
-    if (effect === 'paper') rustle(.24, 2200, .13);
-    if (effect === 'stamp') voice(135, 49, .15, .12);
-    if (effect === 'coin') { voice(1640, 1550, .22, .044); voice(2210, 2100, .18, .07); }
-    if (effect === 'board') for (const delay of [0,.06,.12]) rustle(.06, 1100, .19, delay);
-    if (effect === 'frog') voice(290, 760, .14, .055, 0, 'triangle');
-    if (effect === 'bell') { voice(800, 790, .44, .06); voice(1580, 1560, .30, .02); }
-    if (effect === 'rail') for (const delay of [0,.13]) voice(95, 44, .09, .044, delay);
+    switch(effect) {
+      case 'wing':
+        [0,.32,.69,1.10,1.56,2.05].forEach((t,i) => {
+          const force = [ .64,.9,1,.93,.74,.50 ][i];
+          burst(t,.35,950,170,.83*force,.085);
+          burst(t+.12,.27,1650,640,.22*force,.075);
+          burst(t+.23,.15,470,1050,.17*force,.045);
+        }); break;
+      case 'hinge': burst(0,.52,680,320,.24,.14,3); latch(.37); break;
+      case 'board': [0,.11,.25].forEach(t => latch(t,.58)); break;
+      case 'stamp': burst(0,.22,350,95,.9,.008); burst(.02,.13,880,360,.22,.006); break;
+      case 'paper': [0,.10,.26].forEach(t=>burst(t,.22,3200,1300,.24,.045)); break;
+      case 'rail': burst(0,.25,420,120,.32,.016); burst(.16,.18,510,170,.22,.018); break;
+      case 'frog': burst(0,.14,520,180,.42,.02); break;
+      case 'coin': case 'bell':
+        [1800,2750,4010].forEach((f,i)=>burst(i*.013,.48-i*.08,f,f*.996,.35/(i+1),.005,22)); break;
+      case 'click': latch(); break;
+    }
   }
   function halt() {
     clearInterval(rhythm); rhythm = undefined;
@@ -82,5 +90,36 @@
   document.addEventListener('visibilitychange', () => document.hidden ? halt() : unlock());
   window.addEventListener('pagehide', halt);
   new MutationObserver(sync).observe(document.querySelector('#app'), { childList:true, subtree:true, attributes:true, attributeFilter:['class','open'] });
+  const menu = document.createElement('dialog');
+  menu.id = 'pipSettings';
+  menu.setAttribute('aria-labelledby','pipSettingsTitle');
+  menu.innerHTML = '<h2 id="pipSettingsTitle">Меню</h2><button type="button" id="pipToggle"></button><button type="button" id="pipBack">Вернуться в игру</button>';
+  document.body.append(menu);
+  const trigger = document.createElement('button');
+  trigger.type = 'button'; trigger.id = 'pipMenuOpen'; trigger.textContent = '☰ Меню';
+  trigger.setAttribute('aria-haspopup','dialog');
+  const css = document.createElement('style');
+  css.textContent = `[data-pip-sound]{display:none!important}#pipMenuOpen,#pipSettings button{width:auto;min-height:44px;background:#17283a;color:#ffedc5;border:1px solid #c99a51;border-radius:14px;padding:8px 14px;font:600 16px system-ui}#pipMenuOpen{position:fixed;z-index:2147483645;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}#pipSettings{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(88vw,340px);height:fit-content;padding:22px;border:1px solid #c99a51;border-radius:20px;background:#102031;color:#ffedc5}#pipSettings::backdrop{background:#071019bd}#pipSettings h2{margin:0 0 16px}#pipSettings button{display:block;width:100%;margin-top:10px}`;
+  document.head.append(css);
+  const sound = menu.querySelector('#pipToggle');
+  function menuLabel() {
+    sound.textContent = enabled ? 'Звук включён' : 'Звук выключен';
+    sound.setAttribute('aria-pressed',String(enabled));
+  }
+  function place() {
+    if(menu.open) return;
+    const dialogs = Array.from(document.querySelectorAll('dialog[open]'));
+    const host = dialogs.pop() || document.body;
+    if(trigger.parentNode !== host) host.append(trigger);
+  }
+  place();
+  new MutationObserver(place).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+  trigger.onclick = () => { menuLabel(); menu.showModal(); sync(); };
+  sound.onclick = () => { toggle(); menuLabel(); };
+  menu.querySelector('#pipBack').onclick = () => menu.close();
+  menu.addEventListener('close',()=>{place();trigger.focus();sync();});
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('button') && !menu.contains(e.target)) play('click');
+  },true);
   refresh();
 })();
