@@ -88,11 +88,11 @@
 .pack-list summary{color:#dec797;padding:8px;cursor:pointer}.pack-list details p{padding:0 10px}
 #app:has(.pack-open) .companion{visibility:hidden}
 #app:has(.pack-open) .game-menu{z-index:28}
-#app:has(.pack-open) #gameMenu .nav-art{background-size:contain;background-position:center;background-repeat:no-repeat;aspect-ratio:182/138}
-#app:has(.pack-open) #gameMenu .art-0{background-image:url(bag/nav-story.webp)}
-#app:has(.pack-open) #gameMenu .art-1{background-image:url(bag/nav-map.webp)}
-#app:has(.pack-open) #gameMenu .art-2{background-image:url(bag/nav-bank.webp)}
-#app:has(.pack-open) #gameMenu .art-3{background-image:url(bag/nav-bag.webp)}
+
+
+
+
+
 
 /* Pip appears within the scene or dialogue. */
 #app #companion { display: none !important; }
