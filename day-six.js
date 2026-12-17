@@ -34,10 +34,20 @@ function sortingChapter(m){
  case 'offer':title=candidate[0];line='Шляпа говорит: «'+candidate[3]+'»';extra=sortingBadge(s.candidate);action=journeyButton('Это мой факультет','sortingConfirm()')+go('Посмотреть все факультеты','all');break;
  case 'all':title='Выбери свой факультет';line='К какому столу ты хочешь присоединиться? Нажми на название, а затем подтверди свой выбор.';action=sortingHouses.map((v,i)=>journeyButton(v[0],'sortingChoose('+i+')',true)).join('');break;
  case 'announce':title=h[0]+'!';line='За твоим столом поднимают свечи! Держи шарф. Я сам его нёс. Ну… последние три метра.';extra=sortingScarf(s.house);action=journeyButton('Надеть шарф','sortingWear()');break;
- case 'scarf':title='Твой факультетский шарф';line='Шарф теперь можно рассмотреть в рюкзаке. Смотри, старшекурсники зовут нас в гостиную!';extra=sortingScarf(s.house);action=go('Войти в гостиную','room');break;
+ case 'scarf':title='Твой факультетский шарф';line='Шарф теперь можно рассмотреть в рюкзаке. Садись за свой стол. Теперь очередь Леи.';extra=sortingScarf(s.house);action=go('Посмотреть распределение Леи','leiaHat');break;
+ case 'leiaHat':
+   title='Очередь Леи';art=image(0,'Распределяющая шляпа в Большом зале');
+   line='Лея садится на табурет. Шляпа сползает ей на глаза, на секунду задумывается и громко объявляет: «'+h[0]+'!»';
+   action=go('Подвинуться на скамье','leiaTable');break;
+ case 'leiaTable':
+   title='Теперь мы вместе!';
+   art='<img class="lake-art" src="sorting/leia-table-'+s.house+'.webp" alt="Лея садится рядом. Факультет — '+h[0]+'">';
+   line='Лея замечает тебя, пробирается вдоль стола и садится рядом. «Я так надеялась, что мы попадём вместе!» — шепчет она, поправляя новый шарф.';
+   action=go('Вместе в гостиную','room');break;
  case 'room':case 'visited':title='Твоя гостиная · '+h[0];art=image(s.house+1,title);if(scene==='visited'){if(s.house===1)art='<div class="sorting-scope">'+imageLakeDock()+'</div>';else art='<div class="sorting-room effect-'+h[10]+'">'+art+'<i aria-hidden="true"></i></div>'}line=h[scene==='room'?8:9];action=scene==='room'?journeyButton(h[7],'sortingRoom()'):go('Достать карту','map');break;
  case 'map':title='Карта в цветах факультета';line='Узнаёшь герб? Теперь он есть и на твоей карте. Остался второй взнос за сегодня. Выбери сумму, которую удобно отложить.';extra=sortingBadge(s.house);action=deposit;break;
  default:title='До завтра, '+name+'!';line=goodbyeSavings(m,6)+' Твой шарф в рюкзаке. Завтра на первом уроке нам понадобится палочка, которую ты выбрал в лавке!';art=image(s.house+1,'Вечер в гостиной');break;
  }
  document.getElementById('journeyShell').innerHTML='<section class="journey-paper lake-scene"><div class="eyebrow">День 6 из 20</div><h2>'+title+'</h2>'+art+pipLine(line)+extra+'</section><div class="journey-actions">'+action+'</div>';
 }
+
