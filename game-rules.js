@@ -22,6 +22,6 @@ window.GameRules = (() => {
   function supportsMapSize(n) { return n === cells || previousMapSizes.includes(n); }
   function dayLabel(day) { return 'День ' + day + ' из ' + days; }
   function plan() { return 'Взносов по плану на день: ' + depositsPerDay + '.'; }
-  return Object.freeze({days, depositsPerDay, cells, goalMinimum, goalMaximum: 100000000,
+  return Object.freeze({version: "1.0.0", days, depositsPerDay, cells, goalMinimum, goalMaximum: 100000000,
     supportsMapSize, depositGate, dayLabel, plan});
 })();

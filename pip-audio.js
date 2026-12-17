@@ -140,6 +140,11 @@
   menu.setAttribute('aria-labelledby','pipSettingsTitle');
   menu.innerHTML = '<h2 id="pipSettingsTitle">Меню</h2><div id="pipMain"><button type="button" id="pipToggle"></button><button type="button" id="pipTests">Тесты глав</button><button type="button" id="pipBack">Вернуться в игру</button></div><div id="pipChapters" hidden></div>';
   document.body.append(menu);
+  if (window.GameRules?.version) {
+    const version = document.createElement('small');
+    version.textContent = 'Версия игры ' + GameRules.version;
+    menu.querySelector('#pipMain').append(version);
+  }
   const chapters=menu.querySelector('#pipChapters'),main=menu.querySelector('#pipMain'),heading=menu.querySelector('h2');
   function selectView(testing){
     chapters.hidden=!testing;main.hidden=testing;heading.textContent=testing?'Тесты глав':'Меню';
