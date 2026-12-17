@@ -1,8 +1,5 @@
 function lakeFinishedArt(){return '<div class="lake-sketch">'+lakePicture(2,'Наша переправа: золотая линия от фонаря через арку к башне')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M26 70 Q37 68 50 49 T68 22" fill="none" stroke="#ad731d" stroke-width=".8" stroke-dasharray="2 1"/></svg></div>'}
 const lakePoints=[[.26,.70],[.50,.49],[.68,.22]];
-function atLake(){return !!state.lakeTest||(!state.trolleyTest&&!state.stationTest&&!state.chapterTwoPreview&&state.trolleyStory?.scene==='done'&&challengeDay()>=5)}
-function lakeState(){return state.lakeTest||(state.lakeStory??={scene:'station'})}
-function lakeAcceptsDeposit(){return atLake()&&!!GameRules.depositGate(5,lakeState().scene)}
 function lakeGo(from,to){if(!atLake()||lakeState().scene!==from)return;lakeState().scene=to;if(to==='pier')window.pipAudio?.play('water');if(to==='shelter')window.pipAudio?.play('distantBell');save()}
 function lakeDeposit(){if(!lakeAcceptsDeposit())return;if(state.lakeTest){lakeState().marks++;save()}else step(4)}
 function startLakeTest(){state.lakeTest={scene:'station',marks:0};openJourney()}
