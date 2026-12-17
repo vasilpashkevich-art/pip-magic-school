@@ -103,6 +103,19 @@
     document.body.append(script);
   }
   async function start() {
+    // The SDK restores launch data from session storage on an in-app reload.
+    let cachedLaunch=false;
+    try { cachedLaunch=!!JSON.parse(sessionStorage.getItem('__telegram__initParams')||'{}').tgWebAppData } catch {}
+    const inTelegram=cachedLaunch || /(?:^|[#?&])tgWebApp(?:Data|Platform|Version)=/.test(location.hash)
+      || !!window.TelegramWebviewProxy || !!window.external?.notify || window.parent!==window;
+    if(inTelegram && !window.Telegram?.WebApp){
+      await new Promise((resolve,reject)=>{
+        const sdk=document.createElement('script');
+        sdk.src='https://telegram.org/js/telegram-web-app.js?65';
+        sdk.onload=resolve;sdk.onerror=()=>reject(Error('SDK unavailable'));
+        document.head.append(sdk);
+      });
+    }
     const tg=window.Telegram?.WebApp;
     if (!tg?.initDataUnsafe?.user?.id) {
       if (/tgWebAppData=/.test(location.hash) || (tg?.initData && tg.platform!=='unknown')) throw Error('SDK unavailable');
