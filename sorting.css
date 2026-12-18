@@ -14,10 +14,10 @@
 
 @media(prefers-reduced-motion:no-preference){.hearth-log img.ready{animation-name:hearthFrames}}
 @keyframes hearthFrames{0%{transform:translateX(0)}22%{transform:translateX(-25%)}35%{transform:translateX(-50%)}72%,100%{transform:translateX(-75%)}}
-@media(prefers-reduced-motion:reduce){.hearth-log img.ready,.telescope img.ready{transform:translateX(-75%)}}
+@media(prefers-reduced-motion:reduce){.hearth-log img.ready,.telescope img.ready,.mint-tea img.ready{transform:translateX(-75%)}}
 
 @media(prefers-reduced-motion:no-preference){
-  .telescope + .guideLine{visibility:hidden}
-  .telescope:has(img.ready) + .guideLine{animation:scopeCaption 0s 3s forwards}
+  :is(.telescope,.mint-tea) + .guideLine{visibility:hidden}
+  :is(.telescope,.mint-tea):has(img.ready) + .guideLine{animation:roomCaption 0s 3s forwards}
 }
-@keyframes scopeCaption{to{visibility:visible}}
+@keyframes roomCaption{to{visibility:visible}}

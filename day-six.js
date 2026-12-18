@@ -1,6 +1,7 @@
 const sortingRoomBoards = {
   0: {file:'hearth-log', alt:'Полено падает на угли, и камин разгорается.'},
   1: {file:'telescope', alt:'В окуляре телескопа становятся видны знакомая лодка и фонари у пристани.'},
+  2: {file:'mint-tea', alt:'Ты наливаешь мятный чай, и соседка подвигает тебе стул.'},
   3: {file:'pike-window', alt:'В свете фонаря за окном проплывает щука.'}
 };
 function sortingGo(from,to){if(!atSorting()||sortingState().scene!==from)return;sortingState().scene=to;save()}
@@ -52,12 +53,8 @@ function sortingChapter(m){
      const preload=new Image();
      preload.src='sorting/'+board.file+'.webp';
    }
-   if(scene==='visited'){
-     if(board){
-       art=`<div class="room-board ${board.file}"><img src="sorting/${board.file}.webp" alt="${board.alt}" onload="this.classList.add('ready')" onerror="this.parentNode.replaceWith(Object.assign(new Image(),{src:'sorting/room-${s.house+1}.webp',className:'lake-art',alt:'Гостиная факультета'}))"></div>`;
-     }else{
-       art='<div class="sorting-room effect-'+h[10]+'">'+art+'<i aria-hidden="true"></i></div>';
-     }
+   if(scene==='visited' && board){
+     art=`<div class="room-board ${board.file}"><img src="sorting/${board.file}.webp" alt="${board.alt}" onload="this.classList.add('ready')" onerror="this.parentNode.replaceWith(Object.assign(new Image(),{src:'sorting/room-${s.house+1}.webp',className:'lake-art',alt:'Гостиная факультета'}))"></div>`;
    }
    line=h[scene==='room'?8:9];
    action=scene==='room'?journeyButton(h[7],'sortingRoom()'):go('Достать карту','map');
