@@ -154,7 +154,7 @@
   }
   ['Первый снег','Сборы в школу','Хогвартс-экспресс','Шоколадная лягушка','Огни на озере','Твой факультет'].forEach((name,index)=>{
     const day=index+1;
-    entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('day-five-test.html?day='+day,location.href).href;});
+    entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('index.html?test='+day,location.href).href;});
   });
   entry(chapters,'Назад',()=>{selectView(false);menu.querySelector('#pipTests').focus()});
   if(window.testChapter){

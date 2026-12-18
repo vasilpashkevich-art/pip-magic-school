@@ -103,6 +103,7 @@
     document.body.append(script);
   }
   async function start() {
+    if (window.testChapter) { play(); return; }
     // The SDK restores launch data from session storage on an in-app reload.
     let cachedLaunch=false;
     try { cachedLaunch=!!JSON.parse(sessionStorage.getItem('__telegram__initParams')||'{}').tgWebAppData } catch {}
