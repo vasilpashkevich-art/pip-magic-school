@@ -28,14 +28,17 @@ function sortingChapter(m){
  case 'all':title='Выбери свой факультет';line='К какому столу ты хочешь присоединиться? Нажми на название, а затем подтверди свой выбор.';action=sortingHouses.map((v,i)=>journeyButton(v[0],'sortingChoose('+i+')',true)).join('');break;
  case 'announce':title=h[0]+'!';line='За твоим столом поднимают свечи! Держи шарф. Я сам его нёс. Ну… последние три метра.';extra=sortingScarf(s.house);action=journeyButton('Надеть шарф','sortingWear()');break;
  case 'scarf':title='Твой факультетский шарф';line='Шарф теперь можно рассмотреть в рюкзаке. Садись за свой стол. Теперь очередь Леи.';extra=sortingScarf(s.house);action=go('Посмотреть распределение Леи','leiaHat');break;
- case 'leiaHat':
-   title='Очередь Леи';art=image(0,'Распределяющая шляпа в Большом зале');
-   line='Лея садится на табурет. Шляпа сползает ей на глаза, на секунду задумывается и громко объявляет: «'+h[0]+'!»';
-   action=go('Подвинуться на скамье','leiaTable');break;
+ case 'leiaHat':case 'leiaVerdict':{
+   const listening=scene==='leiaHat';
+   title=listening?'Очередь Леи':h[0]+'!';
+   art='<img class="leia-portrait" width="660" height="880" src="sorting/leia-hat.webp" alt="Лея на табурете приподнимает край Распределяющей шляпы">';
+   line=listening?'Шляпа сползает Лее на глаза. Она приподнимает край, находит тебя за столом и чуть улыбается. В Большом зале становится тихо.':'«'+h[0]+'!» — выкрикивает Шляпа. Лея вскакивает с табурета и спешит к твоему столу.';
+   action=listening?go('Послушать Шляпу','leiaVerdict'):go('Подвинуться для Леи','leiaTable');break;
+ }
  case 'leiaTable':
    title='Теперь мы вместе!';
-   art='<img class="lake-art" src="sorting/leia-table-'+s.house+'.webp" alt="Лея садится рядом. Факультет — '+h[0]+'">';
-   line='Лея замечает тебя, пробирается вдоль стола и садится рядом. «Я так надеялась, что мы попадём вместе!» — шепчет она, поправляя новый шарф.';
+   art='<img class="leia-portrait" src="sorting/leia-table-'+s.house+'.webp" alt="Лея садится рядом. Факультет — '+h[0]+'">';
+   line='Лея замечает тебя, пробирается вдоль стола и садится рядом. «А я тебя со сцены сразу заметила.» — шепчет она, поправляя новый шарф.';
    action=go('Вместе в гостиную','room');break;
  case 'room':case 'visited':title='Твоя гостиная · '+h[0];art=image(s.house+1,title);if(scene==='visited'){if(s.house===1)art='<div class="sorting-scope">'+imageLakeDock()+'</div>';else art='<div class="sorting-room effect-'+h[10]+'">'+art+'<i aria-hidden="true"></i></div>'}line=h[scene==='room'?8:9];action=scene==='room'?journeyButton(h[7],'sortingRoom()'):go('Достать карту','map');break;
  case 'map':title='Карта в цветах факультета';line='Узнаёшь герб? Теперь он есть и на твоей карте. Остался второй взнос за сегодня. Выбери сумму, которую удобно отложить.';extra=sortingBadge(s.house);action=deposit;break;

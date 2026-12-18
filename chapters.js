@@ -44,7 +44,7 @@ const Chapters = (() => {
       available: () => !state.chapterTwoPreview && !state.stationTest && !state.trolleyTest &&
         !state.lakeTest && state.lakeStory?.scene === 'done' && challengeDay() >= 6,
       initial: () => ({scene: 'welcome', turns: [1,3,2,1]}), render: map => sortingChapter(map),
-      files: ['day-six.js?v=1.0.2', 'sorting.css'],
+      files: ['day-six.js?v=1.1.0', 'sorting.css?v=1.1.0'],
       deposits: [['queue', 'called'], ['map', 'done']]
     }
   ];
