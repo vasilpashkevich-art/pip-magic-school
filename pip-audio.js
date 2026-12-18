@@ -152,7 +152,7 @@
   function entry(parent,label,action){
     const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=action;parent.append(button);
   }
-  Chapters.list.forEach(({day,title:name})=>{
+  Chapters.previews.forEach(({day,title:name})=>{
     entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('index.html?test='+day,location.href).href;});
   });
   entry(chapters,'Назад',()=>{selectView(false);menu.querySelector('#pipTests').focus()});

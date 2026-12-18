@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Тест главы</title><script src="chapters.js?v=1.1.4"></script><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Тест главы</title><script src="chapters.js?v=1.2.0"></script><script>
 const target=new URL("index.html",location.href);
 const day=Number(new URLSearchParams(location.search).get('day')||5);
 target.searchParams.set('test',Chapters.get(day)?day:5);

@@ -49,6 +49,14 @@ const Chapters = (() => {
     }
   ];
   const byDay = new Map(list.map(chapter => [chapter.day, chapter]));
+  // The unpublished chapter is accessible through its isolated preview profile.
+  const previewChapter = {
+    day:7, title:'Лестница к даме с соколом', story:'castleMorning',
+    initial:()=>({scene:'morning',turns:[0,0,0]}), render:map=>castleChapter(map),
+    deposits:[['first','stairs'],['second','done']],
+    files:['day-seven.js?v=1.2.0','day-seven.css?v=1.2.0']
+  };
+  byDay.set(7,previewChapter);
   const newestFirst = [...list].reverse();
   function active() {
     return byDay.get(window.testChapter) || newestFirst.find(chapter => chapter.available());
@@ -57,5 +65,5 @@ const Chapters = (() => {
     const chapter = byDay.get(day);
     return state[chapter.rehearsal] || (state[chapter.story] ??= chapter.initial());
   }
-  return {list, get: day => byDay.get(day), active, story};
+  return {list, previews:[...list,previewChapter], get: day => byDay.get(day), active, story};
 })();
