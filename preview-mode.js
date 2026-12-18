@@ -2,7 +2,7 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const day = Number(params.get('test'));
-  if (!Number.isInteger(day) || day < 1 || day > 6) return;
+  if (!Chapters.get(day)) return;
 
   window.testChapter = day;
   let prefix = day === 5 ? 'qa-lake-' : 'qa-chapter-' + day + '-';

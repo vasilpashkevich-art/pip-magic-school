@@ -1,0 +1,61 @@
+// Ordered by story day. Only published chapters belong here.
+const Chapters = (() => {
+  const list = [
+    {
+      day: 1, title: 'Первый снег', available: () => true,
+      finishForPreview(s) { s.dayOneDone = true; }
+    },
+    {
+      day: 2, title: 'Сборы в школу',
+      available: () => firstDayDone() && (state.chapterTwoPreview ||
+        (!state.dayOneFarewellPending && challengeDay() >= 2)),
+      finishForPreview(s) {
+        s.dayTwoDone = true;
+        s.trainTicket = {name: 'друг', carriage: 3, seat: 12};
+      }
+    },
+    {
+      day: 3, title: 'Хогвартс-экспресс', story: 'stationStory', rehearsal: 'stationTest',
+      available: () => state.stationTest || (!state.chapterTwoPreview && state.dayTwoDone &&
+        state.trainTicket && challengeDay() >= 3),
+      initial: () => ({scene: 'welcome'}), render: map => stationChapter(map),
+      deposits: [['platform', 'board'], ['moving', 'done']],
+      finishForPreview(s) { s.stationDone = true; }
+    },
+    {
+      day: 4, title: 'Шоколадная лягушка', story: 'trolleyStory', rehearsal: 'trolleyTest',
+      available: () => state.trolleyTest || (!state.stationTest && !state.chapterTwoPreview &&
+        state.stationDone && challengeDay() >= 4),
+      initial: () => ({scene: 'morning', coins: 0}), render: map => trolleyChapter(map),
+      deposits: [['morning', 'door'], ['lunch', 'escape']],
+      finishForPreview(s) { s.trolleyStory = {scene: 'done'}; }
+    },
+    {
+      day: 5, title: 'Огни на озере', story: 'lakeStory', rehearsal: 'lakeTest',
+      available: () => state.lakeTest || (!state.trolleyTest && !state.stationTest &&
+        !state.chapterTwoPreview && state.trolleyStory?.scene === 'done' && challengeDay() >= 5),
+      initial: () => ({scene: 'station'}), render: map => lakeChapter(map),
+      files: ['day-five.js?v=1.0.5', 'day-five.css'],
+      deposits: [['pier', 'ready'], ['shelter', 'gate']],
+      finishForPreview(s) { s.lakeStory = {scene: 'done', drawing: true}; }
+    },
+    {
+      day: 6, title: 'Твой факультет', story: 'sortingStory',
+      available: () => !state.chapterTwoPreview && !state.stationTest && !state.trolleyTest &&
+        !state.lakeTest && state.lakeStory?.scene === 'done' && challengeDay() >= 6,
+      initial: () => ({scene: 'welcome', turns: [1,3,2,1]}), render: map => sortingChapter(map),
+      files: ['day-six.js?v=1.0.2', 'sorting.css'],
+      deposits: [['queue', 'called'], ['map', 'done']]
+    }
+  ];
+  const byDay = new Map(list.map(chapter => [chapter.day, chapter]));
+  const newestFirst = [...list].reverse();
+  function active() {
+    return byDay.get(window.testChapter) || newestFirst.find(chapter => chapter.available());
+  }
+  function story(day) {
+    const chapter = byDay.get(day);
+    return state[chapter.rehearsal] || (state[chapter.story] ??= chapter.initial());
+  }
+  return {list, get: day => byDay.get(day), active, story};
+})();

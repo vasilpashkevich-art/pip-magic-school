@@ -1,6 +1,6 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Тест главы</title><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Тест главы</title><script src="chapters.js?v=1.0.5"></script><script>
 const target=new URL("index.html",location.href);
 const day=Number(new URLSearchParams(location.search).get('day')||5);
-target.searchParams.set('test',day>=1&&day<=6&&Number.isInteger(day)?day:5);
+target.searchParams.set('test',Chapters.get(day)?day:5);
 target.hash=location.hash;location.replace(target.href);
 </script></html>

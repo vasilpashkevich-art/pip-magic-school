@@ -2,7 +2,7 @@ function lakeFinishedArt(){return '<div class="lake-sketch">'+lakePicture(2,'Н�
 const lakePoints=[[.26,.70],[.50,.49],[.68,.22]];
 function lakeGo(from,to){if(!atLake()||lakeState().scene!==from)return;lakeState().scene=to;if(to==='pier')window.pipAudio?.play('water');if(to==='shelter')window.pipAudio?.play('distantBell');save()}
 function lakeDeposit(){if(!lakeAcceptsDeposit())return;if(state.lakeTest){lakeState().marks++;save()}else step(4)}
-function startLakeTest(){state.lakeTest={scene:'station',marks:0};openJourney()}
+function startLakeTest(){state.lakeTest={...Chapters.get(5).initial(),marks:0};openJourney()}
 function lakePicture(n,alt){return '<img class="lake-art" src="lake/scene-'+n+'.webp" alt="'+alt+'">'}
 function lakeDrawing(){showMenuSheet('<h2>Наша переправа</h2>'+lakeFinishedArt())}
 function lakeChapter(m){
