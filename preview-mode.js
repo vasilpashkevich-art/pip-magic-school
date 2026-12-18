@@ -7,6 +7,17 @@
   window.testChapter = day;
   let prefix = day === 5 ? 'qa-lake-' : 'qa-chapter-' + day + '-';
   if (day === 1 && params.get('profile') === 'farewell') prefix = 'qa-farewell-';
+  if (day === 7) {
+    const house = params.get('house');
+    if (/^[0-3]$/.test(house ?? '')) {
+      window.testHouse = Number(house);
+      // Keep the existing Gryffindor rehearsal and its contribution journal.
+      if (window.testHouse !== 0) prefix += 'house-' + house + '-';
+    } else {
+      prefix += 'picker-';
+      location.replace(new URL('day-seven-test.html', location.href));
+    }
+  }
   window.testPrefix = prefix;
   const keys = new Map([
     ['winter-school-savings-v2', prefix + 'game-v1'],
