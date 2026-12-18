@@ -40,7 +40,25 @@ function sortingChapter(m){
    art='<img class="leia-portrait" src="sorting/leia-table-'+s.house+'.webp" alt="Лея садится рядом. Факультет — '+h[0]+'">';
    line='Лея замечает тебя, пробирается вдоль стола и садится рядом. «А я тебя со сцены сразу заметила.» — шепчет она, поправляя новый шарф.';
    action=go('Вместе в гостиную','room');break;
- case 'room':case 'visited':title='Твоя гостиная · '+h[0];art=image(s.house+1,title);if(scene==='visited'){if(s.house===1)art='<div class="sorting-scope">'+imageLakeDock()+'</div>';else art='<div class="sorting-room effect-'+h[10]+'">'+art+'<i aria-hidden="true"></i></div>'}line=h[scene==='room'?8:9];action=scene==='room'?journeyButton(h[7],'sortingRoom()'):go('Достать карту','map');break;
+ case 'room':case 'visited':
+   title='Твоя гостиная · '+h[0];
+   art=image(s.house+1,title);
+   if(scene==='room' && s.house===3){
+     const preload=new Image();
+     preload.src='sorting/pike-window.webp';
+   }
+   if(scene==='visited'){
+     if(s.house===3){
+       art='<div class="pike-window"><img src="sorting/pike-window.webp" alt="В свете фонаря за окном проплывает щука" onload="this.classList.add(\'ready\')" onerror="this.parentNode.replaceWith(Object.assign(new Image(),{src:\'sorting/room-4.webp\',className:\'lake-art\',alt:\'Окно гостиной Слизерина\'}))"></div>';
+     }else if(s.house===1){
+       art='<div class="sorting-scope">'+imageLakeDock()+'</div>';
+     }else{
+       art='<div class="sorting-room effect-'+h[10]+'">'+art+'<i aria-hidden="true"></i></div>';
+     }
+   }
+   line=h[scene==='room'?8:9];
+   action=scene==='room'?journeyButton(h[7],'sortingRoom()'):go('Достать карту','map');
+   break;
  case 'map':title='Карта в цветах факультета';line='Узнаёшь герб? Теперь он есть и на твоей карте. Остался второй взнос за сегодня. Выбери сумму, которую удобно отложить.';extra=sortingBadge(s.house);action=deposit;break;
  default:title='До завтра, '+name+'!';line=goodbyeSavings(m,6)+' Твой шарф в рюкзаке. Завтра на первом уроке нам понадобится палочка, которую ты выбрал в лавке!';art=image(s.house+1,'Вечер в гостиной');break;
  }
