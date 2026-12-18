@@ -57,7 +57,16 @@ const Chapters = (() => {
         !state.lakeTest && state.sortingStory?.scene === 'done' && challengeDay() >= 7,
       initial: () => ({scene:'morning', turns:[0,0,0]}), render: map => castleChapter(map),
       deposits: [['first','stairs'],['second','done']],
-      files: ['day-seven.js?v=1.4.1','day-seven.css?v=1.3.0']
+      files: ['day-seven.js?v=1.4.1','day-seven.css?v=1.3.0'],
+      finishForPreview(s) { s.castleMorning = {scene:'done', turns:[1,2,3]}; }
+    },
+    {
+      day: 8, title: 'Перо над партой', story: 'charmsLesson',
+      available: () => !state.chapterTwoPreview && !state.stationTest && !state.trolleyTest &&
+        !state.lakeTest && state.castleMorning?.scene === 'done' && challengeDay() >= 8,
+      initial: () => ({scene:'door', rings:0}), render: map => charmsChapter(map),
+      deposits: [['first','practice'],['second','bookmark']],
+      files: ['day-eight.js?v=1.5.0','day-eight.css?v=1.5.0']
     }
   ];
   const byDay = new Map(list.map(chapter => [chapter.day, chapter]));

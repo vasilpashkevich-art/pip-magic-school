@@ -7,7 +7,7 @@
   window.testChapter = day;
   let prefix = day === 5 ? 'qa-lake-' : 'qa-chapter-' + day + '-';
   if (day === 1 && params.get('profile') === 'farewell') prefix = 'qa-farewell-';
-  if (day === 7) {
+  if (day === 7 || day === 8) {
     const house = params.get('house');
     if (/^[0-3]$/.test(house ?? '')) {
       window.testHouse = Number(house);
@@ -15,7 +15,7 @@
       if (window.testHouse !== 0) prefix += 'house-' + house + '-';
     } else {
       prefix += 'picker-';
-      location.replace(new URL('day-seven-test.html', location.href));
+      location.replace(new URL('day-seven-test.html?day=' + day, location.href));
     }
   }
   window.testPrefix = prefix;

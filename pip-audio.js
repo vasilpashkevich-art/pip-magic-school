@@ -156,8 +156,8 @@
     entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('index.html?test='+day,location.href).href;});
   });
   entry(chapters,'Назад',()=>{selectView(false);menu.querySelector('#pipTests').focus()});
-  if(window.testChapter===7){
-    entry(main,'Сменить факультет',()=>{location.href=new URL('day-seven-test.html',location.href).href});
+  if(Number.isInteger(window.testHouse)){
+    entry(main,'Сменить факультет',()=>{location.href=new URL('day-seven-test.html?day='+window.testChapter,location.href).href});
   }
   if(window.testChapter){
     entry(main,'Начать тест заново',()=>{

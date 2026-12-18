@@ -1,0 +1,13 @@
+.charms-art{display:block;width:auto;max-width:100%;max-height:52vh;margin:auto;border-radius:12px}
+.charms-board{position:relative;max-width:680px;margin:auto;overflow:hidden;border-radius:12px;background:#1a222b}
+.charms-desk{display:block;width:100%;height:auto}.charms-feather{position:absolute;width:13%;height:auto;left:8%;top:50%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 3px #24170c88)}
+.charms-practice{touch-action:none}.charms-practice .charms-feather{top:73%}.charms-rise{animation:charms-rise 1s ease-out}
+@keyframes charms-rise{from{top:73%}to{top:50%}}
+.charms-status{text-align:center;color:#ffdf9a;margin:.65em 0}.charms-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.charms-actions button{flex:1 1 5em;min-height:44px}
+@media(prefers-reduced-motion:reduce){.charms-rise{animation:none}}
+.charms-air{position:absolute;top:57%;width:.65em;height:.65em;border:solid #d2efff;border-width:2px 2px 0 0;opacity:.72;pointer-events:none}
+.charms-air.up{left:33%;transform:rotate(-45deg);animation:charms-up 1.6s ease-out infinite}
+.charms-air.down{left:60%;transform:rotate(135deg);animation:charms-down 1.6s ease-in infinite}
+@keyframes charms-up{from{top:62%;opacity:.9}to{top:43%;opacity:.15}}
+@keyframes charms-down{from{top:43%;opacity:.9}to{top:62%;opacity:.15}}
+@media(prefers-reduced-motion:reduce){.charms-air.up,.charms-air.down{animation:none}}
