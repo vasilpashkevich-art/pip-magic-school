@@ -53,6 +53,8 @@ render();
 function castleGo(from,to){
  const story=Chapters.story(7);
  if(Chapters.active().day!==7 || story.scene!==from)return;
+ if(to==='gap')window.pipAudio?.play('gate');
+ if(to==='restored')window.pipAudio?.play('distantBell');
  story.scene=to;
  save();
 }
@@ -65,34 +67,64 @@ function castleChapter(map){
  const scene=story.scene;
  const go=(label,to)=>journeyButton(label,"castleGo('"+scene+"','"+to+"')");
  const deposit=journeyButton('Выбрать сумму на карте','if(chapterAcceptsDeposit(7))step(4)');
- let title='',line='',action='',picture='';
+ const savedHouse=state.sortingStory?.house;
+ const house=sortingHouses[savedHouse]?savedHouse:0;
+ const wand=schoolInventory().wand;
+ let title='',line='',action='',picture='',item='';
  switch(scene){
  case 'morning':
-  title='Утро в гостиной'; line='Доброе утро, '+escapeHTML(state.name||'друг')+'! Вчера Шляпа посадила вас с Леей за один стол. Сегодня найдём дорогу к классу чар.';
+  title='Утро в гостиной · '+sortingHouses[house][0];picture='morning-'+house;
+  line='Доброе утро, '+escapeHTML(state.name||'друг')+'! Вчера Шляпа посадила вас с Леей за один стол. А сегодня я уже нашёл окно. Дважды! Лея ждёт с расписанием. Посмотрим, куда идти на первый урок?';
   action=go('Посмотреть расписание','schedule'); break;
  case 'schedule':
-  title='Сбор у портрета';line='Лея разворачивает расписание. «Первокурсникам — к даме с соколом». Рядом нарисовано перо с тремя полосками. Возьми свою палочку.';
-  action=go('Взять палочку','first');break;
+  title='Расписание первокурсников';picture='schedule';
+  line='«Сбор у портрета дамы с соколом». Лея показывает на полосатое перо рядом со строчкой. «Во сколько — написали. А где живёт эта дама, видимо, знают все, кроме нас».';
+  action=go('Взять палочку','wand');break;
+ case 'wand':
+  title='Палочка из лавки';item=journeyArt['wand'+wand]||'packed-wand.webp';
+  line=(wand===1?'Ты узнаёшь резную рукоять на ощупь. ':wand===0?'В футляре лежит твоя классическая палочка. ':'Твоя палочка лежит в футляре. ')+'Лея сворачивает расписание и берёт фонарь. За дверью что-то скрежещет. «Надеюсь, это не наш класс переезжает!»';
+  action=go('Убрать палочку в карман','first');break;
  case 'first':
-  title='Первая отметка дня';line='Пока Лея застёгивает мантию, выбери посильную сумму для копилки.';action=deposit;break;
+  title='Первая отметка дня';picture='savings';
+  line='Пока Лея застёгивает мантию, откроем карту. Сколько тебе удобно отложить сегодня утром? После отметки отправимся искать даму с соколом.';action=deposit;break;
  case 'stairs':
-  title='Дама с соколом';picture='stairs';line='Лея поднимает фонарь. «Вон она, на верхнем балконе!»';action=go('Подойти к лестнице','gap');break;
+  title='Дама с соколом';picture='stairs';line='Лея поднимает фонарь. «Вон она, на верхнем балконе! Посмотри на перья сокола — такие же полоски, как в расписании». Я слетаю наверх и встречу вас там.';
+  action=go('Подойти к лестнице','gap');break;
  case 'gap':
-  title='Лестница поворачивается';picture='gap';line='Пролёт уходит в сторону. Из щели на перилах пробивается синий свет.';action=go('Осмотреть механизм','plate');break;
+  title='Ступенька уезжает';picture='gap';
+  line='Щёлк! Пролёт отплывает влево. Лея успевает убрать ногу. Я уже машу вам с балкона… Ой. Забыл, что у вас лапы по земле ходят. Видишь три диска у перил?';
+  action=go('Осмотреть механизм','plate');break;
  case 'plate':
-  title='Выемка в бронзе';line='В выемке видны следы от кончиков палочек. Попробуем твою?';action=go('Коснуться пластины палочкой','puzzle');break;
+  title='Выемка в бронзе';picture='plate';
+  line='Лея освещает перила фонарём. На бронзе — неглубокая выемка со следами от палочек. Твоя как раз помещается. Попробуем разбудить механизм?';
+  action=go('Коснуться пластины палочкой','puzzle');break;
  case 'puzzle':
-  title='Путь к соколу';line='Касание поворачивает диск на четверть оборота вправо. Проследи, где остановился свет.';break;
+  title='Путь к соколу';line='Касание поворачивает диск на четверть оборота вправо. Проследи, где остановился свет. Нам нужен выход к соколу.';break;
  case 'restored':
-  title='Путь открыт';picture='restored';line='Сокол расправляет крылья. У портрета дама отодвигает раму. «Первокурсники? Вам сюда!»';action=go('Пройти за раму','gallery');break;
+  title='Путь открыт';picture='restored';
+  line='Сокол расправляет крылья. Лея оборачивается с балкона. «Видишь окно с треснувшим синим стеклом? Запомним его на обратную дорогу».';
+  action=go('Подойти к портрету','portal');break;
+ case 'portal':
+  title='За золотой рамой';picture='portal';
+  line='Дама приоткрывает раму. «Первокурсники? Тогда вам сюда. И заберите сову. Она уже третий раз пытается познакомиться с моим соколом».';
+  action=go('Пройти за раму','gallery');break;
  case 'gallery':
-  title='Галерея у класса чар';line='Лея рисует на обороте расписания синее окно, соколиное перо и дверь класса. Возле пера сидит крохотный Пип.';action=go('Рассмотреть рисунок','second');break;
+  title='Галерея у класса чар';picture='gallery';
+  line='За портретом сразу тише. В конце галереи — дубовая дверь с медной табличкой. До звонка ещё несколько минут. Лея устраивается на подоконнике с карандашом.';
+  action=go('Рассмотреть рисунок','drawing');break;
+ case 'drawing':
+  title='Дорога глазами Леи';picture='drawing';
+  line='Синее окно, соколиное перо, дверь класса. А возле пера круглая сова. «Иначе как мы вспомним, кого чуть не оставили в картине?» — шепчет Лея.';
+  action=go('Присесть рядом','second');break;
  case 'second':
-  title='До звонка ещё минута';line='Первую отметку мы сделали утром. Выбери вторую посильную сумму для своей мечты.';action=deposit;break;
+  title='До звонка ещё минута';picture='savings';line='Пока ждём, можно сделать вторую отметку. Выбери удобную сумму, отложи её в свою копилку и подтверди ячейку на карте.';action=deposit;break;
  case 'done':
-  title='Звонок на чары';line=goodbyeSavings(map,7)+' Ты нашёл дорогу к классу! Из-за двери вылетает белое перо и садится мне на макушку. Завтра узнаем, кто его запустил.';break;
+  title='Звонок на чары';picture='bell';
+  line=goodbyeSavings(map,7)+' Ты сам собрал лестницу и нашёл класс! «Палочки приготовили?» — слышится из-за двери. Белое перо вылетает в коридор и садится мне на макушку. Завтра на уроке узнаем, как это вышло.';break;
  }
- const art=picture?'<img width="621" height="830" class="castle-art" src="castle/'+picture+'.webp" alt="'+title+'">':'';
+ if(house!==0 && ['stairs','gap','restored'].includes(picture))picture+='-pov';
+ const src=item||(picture?'castle/'+picture+'.webp':'');
+ const art=src?'<img class="castle-art" src="'+src+'" alt="'+title+'">':'';
  const puzzle=scene==='puzzle'?falconBoardMarkup+'<p data-falcon="status" role="status"></p><button hidden data-falcon="continue">Подняться с Леей</button>':'';
  const shell=document.getElementById('journeyShell');
  shell.innerHTML='<section class="journey-paper"><div class="eyebrow">'+chapterProgress(7)+'</div><h2>'+title+'</h2>'+art+pipLine(line)+puzzle+'</section><div class="journey-actions">'+action+'</div>';

@@ -45,18 +45,22 @@ const Chapters = (() => {
         !state.lakeTest && state.lakeStory?.scene === 'done' && challengeDay() >= 6,
       initial: () => ({scene: 'welcome', turns: [1,3,2,1]}), render: map => sortingChapter(map),
       files: ['day-six.js?v=1.1.4', 'sorting.css?v=1.1.4'],
-      deposits: [['queue', 'called'], ['map', 'done']]
+      deposits: [['queue', 'called'], ['map', 'done']],
+      finishForPreview(s) {
+        s.sortingStory = {scene:'done', house:0, scarf:true, turns:[0,0,0,0]};
+        s.schoolItems = {...s.schoolItems, wand:s.schoolItems?.wand ?? 0};
+      }
+    },
+    {
+      day: 7, title: 'Лестница к даме с соколом', story: 'castleMorning',
+      available: () => !state.chapterTwoPreview && !state.stationTest && !state.trolleyTest &&
+        !state.lakeTest && state.sortingStory?.scene === 'done' && challengeDay() >= 7,
+      initial: () => ({scene:'morning', turns:[0,0,0]}), render: map => castleChapter(map),
+      deposits: [['first','stairs'],['second','done']],
+      files: ['day-seven.js?v=1.3.0','day-seven.css?v=1.3.0']
     }
   ];
   const byDay = new Map(list.map(chapter => [chapter.day, chapter]));
-  // The unpublished chapter is accessible through its isolated preview profile.
-  const previewChapter = {
-    day:7, title:'Лестница к даме с соколом', story:'castleMorning',
-    initial:()=>({scene:'morning',turns:[0,0,0]}), render:map=>castleChapter(map),
-    deposits:[['first','stairs'],['second','done']],
-    files:['day-seven.js?v=1.2.0','day-seven.css?v=1.2.0']
-  };
-  byDay.set(7,previewChapter);
   const newestFirst = [...list].reverse();
   function active() {
     return byDay.get(window.testChapter) || newestFirst.find(chapter => chapter.available());
@@ -65,5 +69,5 @@ const Chapters = (() => {
     const chapter = byDay.get(day);
     return state[chapter.rehearsal] || (state[chapter.story] ??= chapter.initial());
   }
-  return {list, previews:[...list,previewChapter], get: day => byDay.get(day), active, story};
+  return {list, get: day => byDay.get(day), active, story};
 })();
