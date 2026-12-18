@@ -97,6 +97,7 @@
     return active;
   }
   function play() {
+    contributionStore.recover();
     page.close();
     const script=document.createElement('script');
     script.textContent=document.getElementById('gameSource').textContent;
@@ -130,6 +131,7 @@
     local=window.localStorage;
     if(!page.open) page.showModal();
     cloud=tg.CloudStorage;prefix='pip-tg-'+tg.initDataUnsafe.user.id+'-';
+    contributionStore.setCloudProfile(prefix);
     const raw=await call('getItem',head)||'';
     const cached=local.getItem(prefix+'base')||'';
     dirty=local.getItem(prefix+'dirty')==='1';
@@ -151,7 +153,7 @@
       setItem(k,v){if(local.getItem(prefix+k)!==String(v)){local.setItem(prefix+k,v);mark()}},
       removeItem(k){if(local.getItem(prefix+k)!==null){local.removeItem(prefix+k);mark()}}
     };
-    window.pipCloud={flush,async reset(){
+    window.pipCloud={flush,markContribution:mark,async reset(){
       keys.forEach(k=>window.pipStore.removeItem(k));mark();await flush();
       if(!dirty&&!stopped)location.reload();
       else document.getElementById('resetError').textContent='Проверяем связь с Telegram. Повтори сброс после синхронизации.';
