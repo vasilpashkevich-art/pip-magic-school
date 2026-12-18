@@ -1,5 +1,6 @@
 const sortingRoomBoards = {
   0: {file:'hearth-log', alt:'Полено падает на угли, и камин разгорается.'},
+  1: {file:'telescope', alt:'В окуляре телескопа становятся видны знакомая лодка и фонари у пристани.'},
   3: {file:'pike-window', alt:'В свете фонаря за окном проплывает щука.'}
 };
 function sortingGo(from,to){if(!atSorting()||sortingState().scene!==from)return;sortingState().scene=to;save()}
@@ -10,7 +11,6 @@ function turnSortingTile(i){const s=sortingState();if(!atSorting()||s.scene!=='p
 function sortingTiles(s){return '<div class="sorting-grid">'+sortingHouses.map((h,i)=>{
  const angle=s.turns[i]*90,edgeX=i%2?0:64,edgeY=i>1?0:64;
  return '<button aria-label="'+h[6]+(angle?' — повернуть':' — готово')+'" '+(angle?'onclick="turnSortingTile('+i+')"':'disabled')+'><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate('+angle+' 32 32)"><rect width="64" height="64" fill="'+h[4]+'"/><path d="M'+edgeX+' 32 Q32 32 32 '+edgeY+'" fill="none" stroke="#eacd82" stroke-width="3"/><image href="sorting/icon-'+i+'.webp" x="14" y="10" width="36" height="44"/><path d="M6 6h9M6 6v9" fill="none" stroke="#b89960"/></g></svg></button>'}).join('')+'</div>'}
-function imageLakeDock(){return '<img src="lake/scene-1.webp" alt="Огни у причала в окуляре телескопа">'}
 function sortingRoom(){const s=sortingState();if(!atSorting()||s.scene!=='room')return;window.pipAudio?.play(sortingHouses[s.house][10]);sortingGo('room','visited')}
 function sortingChapter(m){
  const s=sortingState(),marks=depositCount(m,6);
@@ -55,8 +55,6 @@ function sortingChapter(m){
    if(scene==='visited'){
      if(board){
        art=`<div class="room-board ${board.file}"><img src="sorting/${board.file}.webp" alt="${board.alt}" onload="this.classList.add('ready')" onerror="this.parentNode.replaceWith(Object.assign(new Image(),{src:'sorting/room-${s.house+1}.webp',className:'lake-art',alt:'Гостиная факультета'}))"></div>`;
-     }else if(s.house===1){
-       art='<div class="sorting-scope">'+imageLakeDock()+'</div>';
      }else{
        art='<div class="sorting-room effect-'+h[10]+'">'+art+'<i aria-hidden="true"></i></div>';
      }
