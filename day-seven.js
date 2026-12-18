@@ -68,12 +68,12 @@ function castleChapter(map){
  const go=(label,to)=>journeyButton(label,"castleGo('"+scene+"','"+to+"')");
  const deposit=journeyButton('Выбрать сумму на карте','if(chapterAcceptsDeposit(7))step(4)');
  const savedHouse=state.sortingStory?.house;
- const house=sortingHouses[savedHouse]?savedHouse:0;
+ const house=sortingHouses[savedHouse]?Number(savedHouse):0;
  const wand=schoolInventory().wand;
  let title='',line='',action='',picture='',item='';
  switch(scene){
  case 'morning':
-  title='Утро в гостиной · '+sortingHouses[house][0];picture='morning-'+house;
+  title='Утро в гостиной · '+sortingHouses[house][0];picture='morning';
   line='Доброе утро, '+escapeHTML(state.name||'друг')+'! Вчера Шляпа посадила вас с Леей за один стол. А сегодня я уже нашёл окно. Дважды! Лея ждёт с расписанием. Посмотрим, куда идти на первый урок?';
   action=go('Посмотреть расписание','schedule'); break;
  case 'schedule':
@@ -122,7 +122,7 @@ function castleChapter(map){
   title='Звонок на чары';picture='bell';
   line=goodbyeSavings(map,7)+' Ты сам собрал лестницу и нашёл класс! «Палочки приготовили?» — слышится из-за двери. Белое перо вылетает в коридор и садится мне на макушку. Завтра на уроке узнаем, как это вышло.';break;
  }
- if(house!==0 && ['stairs','gap','restored'].includes(picture))picture+='-pov';
+ if(picture && (picture==='morning' || house!==0))picture+='-'+house;
  const src=item||(picture?'castle/'+picture+'.webp':'');
  const art=src?'<img class="castle-art" src="'+src+'" alt="'+title+'">':'';
  const puzzle=scene==='puzzle'?falconBoardMarkup+'<p data-falcon="status" role="status"></p><button hidden data-falcon="continue">Подняться с Леей</button>':'';

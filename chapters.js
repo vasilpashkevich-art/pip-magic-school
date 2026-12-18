@@ -57,7 +57,7 @@ const Chapters = (() => {
         !state.lakeTest && state.sortingStory?.scene === 'done' && challengeDay() >= 7,
       initial: () => ({scene:'morning', turns:[0,0,0]}), render: map => castleChapter(map),
       deposits: [['first','stairs'],['second','done']],
-      files: ['day-seven.js?v=1.3.0','day-seven.css?v=1.3.0']
+      files: ['day-seven.js?v=1.4.1','day-seven.css?v=1.3.0']
     }
   ];
   const byDay = new Map(list.map(chapter => [chapter.day, chapter]));
