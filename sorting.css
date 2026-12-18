@@ -1,13 +1,17 @@
-.sorting-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;max-width:290px;margin:16px auto;padding:5px;border:2px solid #bc975b;border-radius:12px;background:#30261b}.sorting-grid button{display:block;width:100%;padding:0;border:0;border-radius:4px;overflow:hidden}.sorting-grid button:disabled{opacity:1}.sorting-grid svg{display:block;width:100%;height:auto}.sorting-scarf{display:block;width:min(100%,290px);margin:10px auto}#houseRibbon:not([hidden]){display:flex;align-items:center;gap:8px;align-self:center;border:1px solid #bc975b;border-radius:8px;color:white;padding:2px 12px;font:600 16px Georgia}#houseRibbon[hidden]{display:none}.sorting-room{position:relative;overflow:hidden;border-radius:12px}.sorting-room i{position:absolute;pointer-events:none}.effect-hearth i{inset:30% 0 0;background:radial-gradient(ellipse at 38% 65%,#ffb73566,transparent 58%);animation:fireGlow 1.4s ease-in-out infinite alternate}.effect-tea i{left:52%;top:46%;width:8%;height:15%;border-left:3px solid #fff9;border-radius:55%;filter:blur(2px);animation:teaSteam 2.4s ease-out infinite}.sorting-scope{width:min(85%,340px);aspect-ratio:1;margin:auto;overflow:hidden;border:8px ridge #8e744b;border-radius:50%}.sorting-scope img{width:100%;height:100%;object-fit:cover;object-position:70% 22%}@keyframes fireGlow{to{opacity:.42}}@keyframes teaSteam{from{transform:translateY(12px);opacity:0}40%{opacity:.85}to{transform:translateY(-15px);opacity:0}}@media(prefers-reduced-motion:reduce){.sorting-room i{animation:none}}
+.sorting-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;max-width:290px;margin:16px auto;padding:5px;border:2px solid #bc975b;border-radius:12px;background:#30261b}.sorting-grid button{display:block;width:100%;padding:0;border:0;border-radius:4px;overflow:hidden}.sorting-grid button:disabled{opacity:1}.sorting-grid svg{display:block;width:100%;height:auto}.sorting-scarf{display:block;width:min(100%,290px);margin:10px auto}#houseRibbon:not([hidden]){display:flex;align-items:center;gap:8px;align-self:center;border:1px solid #bc975b;border-radius:8px;color:white;padding:2px 12px;font:600 16px Georgia}#houseRibbon[hidden]{display:none}.sorting-room{position:relative;overflow:hidden;border-radius:12px}.sorting-room i{position:absolute;pointer-events:none}.effect-tea i{left:52%;top:46%;width:8%;height:15%;border-left:3px solid #fff9;border-radius:55%;filter:blur(2px);animation:teaSteam 2.4s ease-out infinite}.sorting-scope{width:min(85%,340px);aspect-ratio:1;margin:auto;overflow:hidden;border:8px ridge #8e744b;border-radius:50%}.sorting-scope img{width:100%;height:100%;object-fit:cover;object-position:70% 22%}@keyframes teaSteam{from{transform:translateY(12px);opacity:0}40%{opacity:.85}to{transform:translateY(-15px);opacity:0}}@media(prefers-reduced-motion:reduce){.sorting-room i{animation:none}}
 .leia-portrait{display:block;width:auto;height:auto;max-width:100%;max-height:58vh;margin:0 auto;border-radius:12px}
 
-.pike-window{width:min(100%,58vh);aspect-ratio:1;margin:auto;overflow:hidden;border-radius:12px}
-.pike-window img{display:block;width:400%;max-width:none;height:100%}
-.pike-window img.ready{animation:pikePass 3s step-end forwards}
-@keyframes pikePass{
+.room-board{width:min(100%,58vh);aspect-ratio:1;margin:auto;overflow:hidden;border-radius:12px}
+.room-board img{display:block;width:400%;max-width:none;height:100%}
+.room-board img.ready{animation:roomFrames 3s step-end forwards}
+@keyframes roomFrames{
   0%{transform:translateX(0)}
   30%{transform:translateX(-25%)}
   60%{transform:translateX(-50%)}
   100%{transform:translateX(-75%)}
 }
-@media(prefers-reduced-motion:reduce){.pike-window img.ready{animation:none;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.room-board img.ready{animation:none;transform:translateX(-50%)}}
+
+@media(prefers-reduced-motion:no-preference){.hearth-log img.ready{animation-name:hearthFrames}}
+@keyframes hearthFrames{0%{transform:translateX(0)}22%{transform:translateX(-25%)}35%{transform:translateX(-50%)}72%,100%{transform:translateX(-75%)}}
+@media(prefers-reduced-motion:reduce){.hearth-log img.ready{transform:translateX(-75%)}}

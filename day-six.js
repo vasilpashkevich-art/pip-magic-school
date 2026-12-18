@@ -1,3 +1,7 @@
+const sortingRoomBoards = {
+  0: {file:'hearth-log', alt:'Полено падает на угли, и камин разгорается.'},
+  3: {file:'pike-window', alt:'В свете фонаря за окном проплывает щука.'}
+};
 function sortingGo(from,to){if(!atSorting()||sortingState().scene!==from)return;sortingState().scene=to;save()}
 function sortingChoose(i){const s=sortingState();if(!atSorting()||!['question','all'].includes(s.scene)||!Number.isInteger(i)||!sortingHouses[i])return;s.candidate=i;s.scene='offer';save()}
 function sortingConfirm(){const s=sortingState();if(!atSorting()||s.scene!=='offer'||!sortingHouses[s.candidate])return;s.house=s.candidate;s.scene='announce';window.pipAudio?.play('distantBell');save()}
@@ -43,13 +47,14 @@ function sortingChapter(m){
  case 'room':case 'visited':
    title='Твоя гостиная · '+h[0];
    art=image(s.house+1,title);
-   if(scene==='room' && s.house===3){
+   const board=sortingRoomBoards[s.house];
+   if(scene==='room' && board){
      const preload=new Image();
-     preload.src='sorting/pike-window.webp';
+     preload.src='sorting/'+board.file+'.webp';
    }
    if(scene==='visited'){
-     if(s.house===3){
-       art='<div class="pike-window"><img src="sorting/pike-window.webp" alt="В свете фонаря за окном проплывает щука" onload="this.classList.add(\'ready\')" onerror="this.parentNode.replaceWith(Object.assign(new Image(),{src:\'sorting/room-4.webp\',className:\'lake-art\',alt:\'Окно гостиной Слизерина\'}))"></div>';
+     if(board){
+       art=`<div class="room-board ${board.file}"><img src="sorting/${board.file}.webp" alt="${board.alt}" onload="this.classList.add('ready')" onerror="this.parentNode.replaceWith(Object.assign(new Image(),{src:'sorting/room-${s.house+1}.webp',className:'lake-art',alt:'Гостиная факультета'}))"></div>`;
      }else if(s.house===1){
        art='<div class="sorting-scope">'+imageLakeDock()+'</div>';
      }else{
