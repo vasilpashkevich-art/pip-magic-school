@@ -24,7 +24,7 @@ function lakeChapter(m){
  case 'hall':title='На пороге Большого зала';line='Видишь шляпу на табурете? Она только что повернулась к тебе! Завтра она поможет тебе выбрать факультет.';picture=lakePicture(4,'Распределяющая шляпа в Большом зале');action=go('Завершить пятый день','done');break;
  default:title='До завтра, '+name+'!';line=(test?'Оба учебных взноса отмечены.':goodbyeSavings(m,5))+' Сегодня ты провёл нас через озеро. Рисунок Леи ждёт тебя в рюкзаке, а завтра увидимся у Шляпы.';picture=lakePicture(4,'Свечи Большого зала');break;
  }
- const shell=document.getElementById('journeyShell');shell.innerHTML=(test?'<aside class="preview-banner">Тест главы 5 '+journeyButton('Выйти из теста','delete state.lakeTest;openJourney()',true)+'</aside>':'')+'<section class="journey-paper lake-scene"><div class="eyebrow">'+GameRules.dayLabel(5)+'</div><h2>'+title+'</h2>'+picture+pipLine(line)+'</section><div class="journey-actions">'+action+'</div>';
+ const shell=document.getElementById('journeyShell');shell.innerHTML=(test?'<aside class="preview-banner">Тест главы 5 '+journeyButton('Выйти из теста','delete state.lakeTest;openJourney()',true)+'</aside>':'')+'<section class="journey-paper lake-scene"><div class="eyebrow">'+chapterProgress(5)+'</div><h2>'+title+'</h2>'+picture+pipLine(line)+'</section><div class="journey-actions">'+action+'</div>';
  if(scene==='crossing')lakeBoat();if(scene==='sketch')lakeSketch();
 }
 function openLakeGate(){if(lakeState().scene!=='gate')return;window.pipAudio?.play('gate');lakeGo('gate','hall');document.querySelector('.lake-art')?.animate([{opacity:0},{opacity:1}],{duration:900})}

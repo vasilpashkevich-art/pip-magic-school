@@ -28,8 +28,8 @@ function prepareCardStyles() {
   loadSceneFile('card-faces.css', true).catch(() => {});
 }
 const chapterResources = {
-  5: ['day-five.js?v=lazy1', 'day-five.css'],
-  6: ['day-six.js?v=lazy1', 'sorting.css']
+  5: ['day-five.js?v=1.0.2', 'day-five.css'],
+  6: ['day-six.js?v=1.0.2', 'sorting.css']
 };
 const pendingChapters = new Map();
 function loadChapter(day) {

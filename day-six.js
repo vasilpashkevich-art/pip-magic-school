@@ -41,6 +41,6 @@ function sortingChapter(m){
  case 'map':title='Карта в цветах факультета';line='Узнаёшь герб? Теперь он есть и на твоей карте. Остался второй взнос за сегодня. Выбери сумму, которую удобно отложить.';extra=sortingBadge(s.house);action=deposit;break;
  default:title='До завтра, '+name+'!';line=goodbyeSavings(m,6)+' Твой шарф в рюкзаке. Завтра на первом уроке нам понадобится палочка, которую ты выбрал в лавке!';art=image(s.house+1,'Вечер в гостиной');break;
  }
- document.getElementById('journeyShell').innerHTML='<section class="journey-paper lake-scene"><div class="eyebrow">'+GameRules.dayLabel(6)+'</div><h2>'+title+'</h2>'+art+pipLine(line)+extra+'</section><div class="journey-actions">'+action+'</div>';
+ document.getElementById('journeyShell').innerHTML='<section class="journey-paper lake-scene"><div class="eyebrow">'+chapterProgress(6)+'</div><h2>'+title+'</h2>'+art+pipLine(line)+extra+'</section><div class="journey-actions">'+action+'</div>';
 }
 
