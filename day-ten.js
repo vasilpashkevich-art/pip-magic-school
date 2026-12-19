@@ -75,8 +75,9 @@ function herbologyChapter(map){
  case 'done':{
   const total=map.done.filter(Boolean).length;
   title=total===GameRules.cells/2?'Ровно половина пути':'Тихий звон у окна';
-  line='На карте '+total+' из '+GameRules.cells+' закрытых ячеек. '+(total===GameRules.cells/2?'Пип пересчитывает печати дважды: «Ровно половина! А помнишь, как я в первый день врезался в твоё окно?»':'Пип пересчитывает сегодняшние печати и довольно кивает.')+' С подоконника отвечает тихое «динь».';
-  extra=gardenRoomFrame();break}
+  line=total===GameRules.cells/2?'Помнишь, как ты выбирал первую сумму? Посмотри на печати — ты сам закрыл половину карты!':'Слышишь? Это твой колокольчик на подоконнике. Давай посмотрим, сколько уже собрано.';
+  const summary=total===GameRules.cells/2?'10 дней · '+total+' взносов · ':'';
+  extra='<p>'+summary+total+' из '+GameRules.cells+' ячеек</p><p><strong>Уже накоплено '+journeyPaid().toLocaleString('ru-RU')+' из '+Number(map.goal).toLocaleString('ru-RU')+' '+escapeHTML(map.currency)+'</strong></p>'+gardenRoomFrame();break}
  }
  const shell=document.getElementById('journeyShell');
  const photo=art==='blue'?'common-room/lesson-blue.webp':art==='clay'?'common-room/lesson-clay.webp':art?'greenhouse/'+art+'.webp':null;
