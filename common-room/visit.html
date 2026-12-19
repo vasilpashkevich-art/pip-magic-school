@@ -8,8 +8,11 @@
 @keyframes feed{0%{opacity:0;transform:translate(-130%,140%) scale(1.7) rotate(-8deg)}15%{opacity:1}78%{opacity:1;transform:translate(0,0) rotate(16deg)}100%{opacity:0;transform:translate(4%,4%) scale(.9) rotate(20deg)}}
 @media(prefers-reduced-motion:reduce){.wood{display:none}}
 #action.scope{background:transparent;border:0;box-shadow:none;padding:8px}#action.scope h2{color:#fff3cc;text-shadow:0 1px 5px #000}.scope .board{border:6px solid #80613d;border-radius:50%;box-shadow:0 0 0 4px #151722,inset 0 0 15px #000;margin:10px auto 16px}.scope .board img{width:100%;height:100%}dialog.scope.play .board img{animation:focus-pier 1s ease-out both}@keyframes focus-pier{from{filter:blur(4px);transform:scale(.99)}to{filter:blur(0);transform:scale(1)}}@media(prefers-reduced-motion:reduce){dialog.scope.play .board img{animation:none;transform:none}}
+.tea-pour{position:absolute;pointer-events:none;left:52.2727%;top:51.5772%;width:47.7273%;height:19.6078%;mask-image:linear-gradient(to bottom,transparent,#000 9% 92%,transparent),linear-gradient(to right,transparent,#000 9%);mask-composite:intersect;animation:pour 2.4s ease both}
+@keyframes pour{0%,100%{opacity:0}18%,80%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tea-pour{animation:none}}
 </style>
-<main><header><a class="back" href="./">‹ Все факультеты</a><h1></h1></header><div class="scene initial" id="scene"><img class="art" id="art" alt="В руках синий горшочек, на подоконнике подсвечено место"><img class="wood" id="wood" alt="" hidden><span class="glow" id="glow" hidden></span><button class="hit sill" id="sill" aria-label="Поставить на подоконник"></button><button class="hit flower" id="flower" aria-label="Осмотреть цветок" hidden></button><button class="hit hearth" id="hearth" aria-label="Подкинуть полено" hidden></button></div><footer><p id="hint" role="status"></p><button id="place">Поставить горшок</button><button class="reset" id="reset" hidden>Начать тест заново</button></footer></main>
+<main><header><a class="back" href="./">‹ Все факультеты</a><h1></h1></header><div class="scene initial" id="scene"><img class="art" id="art" alt="В руках синий горшочек, на подоконнике подсвечено место"><img id="teaPour" class="tea-pour" alt="" hidden><img class="wood" id="wood" alt="" hidden><span class="glow" id="glow" hidden></span><button class="hit sill" id="sill" aria-label="Поставить на подоконник"></button><button class="hit flower" id="flower" aria-label="Осмотреть цветок" hidden></button><button class="hit hearth" id="hearth" aria-label="Подкинуть полено" hidden></button></div><footer><p id="hint" role="status"></p><button id="place">Поставить горшок</button><button class="reset" id="reset" hidden>Начать тест заново</button></footer></main>
 <dialog id="detail" aria-labelledby="name"><h2 id="name">Серебряный колокольчик</h2><img src="flower.webp" alt="Серебряный цветок в синем горшочке"><button id="close">Вернуться в гостиную</button></dialog>
 <dialog id="action" aria-labelledby="actionTitle"><h2 id="actionTitle"></h2><div class="board"><img id="frames" alt=""></div><button id="leave">Вернуться в гостиную</button></dialog>
 <script>
@@ -24,7 +27,8 @@ const requested=new URLSearchParams(location.search).get('house');
 const house=Object.hasOwn(rooms,requested)?requested:'gryffindor';
 const room=rooms[house], other=Boolean(room.board);
 const scope=house==='ravenclaw';
-const actionArt=scope?'pier.webp':'../sorting/'+room.board+'.webp';
+const tea=house==='hufflepuff';
+const actionArt=tea?'tea-pour.webp':scope?'pier.webp':'../sorting/'+room.board+'.webp';
 const key='pip-preview-'+house+'-room-v1';
 document.title=document.querySelector('h1').textContent=room.title;
 function bounds(id,[left,top,width,height]){
@@ -61,6 +65,15 @@ el('detail').onclose=()=>el('detail').querySelector('img').classList.remove('rin
 el('leave').onclick=()=>el('action').close();
 el('action').onclose=()=>el('action').classList.remove('play');
 el('hearth').onclick=async()=>{
+ if(tea){
+  const pour=el('teaPour');
+  if(!pour.hidden)return;
+  pour.src=actionArt;
+  pour.hidden=false;
+  el('hint').textContent='Ты наливаешь мятный чай в чашку.';
+  timer=setTimeout(()=>{pour.hidden=true;el('hint').textContent='Над чашкой поднимается пар. Пахнет мятой.'},2400);
+  return;
+ }
  if(other){
   const dialog=el('action'),sprite=el('frames');
   sprite.src=actionArt;
@@ -78,7 +91,7 @@ el('hearth').onclick=async()=>{
  el('glow').hidden=false;
  el('hint').textContent='Ты подкидываешь полено. Огонь разгорается…';
  timer=setTimeout(()=>{wood.hidden=true;el('hint').textContent='Полено потрескивает. У окна теплее.'},900)};
-el('reset').onclick=()=>{clearTimeout(timer);el('wood').hidden=true;persist('empty');draw();el('place').focus()};
+el('reset').onclick=()=>{clearTimeout(timer);el('teaPour').hidden=true;el('wood').hidden=true;persist('empty');draw();el('place').focus()};
 draw();
 for(const src of (other?[house+'.webp',actionArt]:['room.webp','firewood.webp','flame.webp'])){const img=new Image();img.src=src}
 </script></html>
