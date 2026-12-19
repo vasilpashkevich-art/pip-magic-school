@@ -1,0 +1,5 @@
+.owl-art{display:block;width:auto;max-width:100%;max-height:52vh;margin:auto;border-radius:12px}
+.owl-ledger{color:#402915;background:#f1dbab;border:1px solid #bb9459;border-radius:10px;padding:.4em .8em;margin:.7em 0}
+.owl-ledger div{display:flex;align-items:baseline;gap:.7em;padding:.35em 0;border-bottom:1px solid #ac8b5a}.owl-ledger div:last-child{border:0}.owl-ledger dt{font-weight:bold;min-width:3em}.owl-ledger dd{margin:0}
+.owl-parcels,.owl-tags,.owl-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.owl-parcels button,.owl-tags button,.owl-actions button{flex:1 1 5em;min-height:44px}
+.owl-work button{border:1px solid #b99255;border-radius:9px;padding:.55em;background:#1a2c3b;color:#ffe9bc;font:inherit;cursor:pointer}.owl-work button[aria-pressed=true]{background:#67491f;outline:2px solid #f6d893}.owl-tags button{background:#e8cea0;color:#422b1b}.owl-work button:disabled{opacity:.55;cursor:default}.owl-hint:empty{display:none}.owl-work .owl-send{width:100%}.owl-work h3{margin:.65em 0}.owl-clue,.owl-hint{margin:.55em 0}

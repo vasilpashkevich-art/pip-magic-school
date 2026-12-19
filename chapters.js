@@ -66,7 +66,16 @@ const Chapters = (() => {
         !state.lakeTest && state.castleMorning?.scene === 'done' && challengeDay() >= 8,
       initial: () => ({scene:'door', rings:0}), render: map => charmsChapter(map),
       deposits: [['first','practice'],['second','bookmark']],
-      files: ['day-eight.js?v=1.5.0','day-eight.css?v=1.5.0']
+      files: ['day-eight.js?v=1.5.0','day-eight.css?v=1.5.0'],
+      finishForPreview(s) { s.charmsLesson = {scene:'done', rings:3}; }
+    },
+    {
+      day: 9, title: 'Переполох в совятне', story: 'owlPost',
+      available: () => !state.chapterTwoPreview && !state.stationTest && !state.trolleyTest &&
+        !state.lakeTest && state.charmsLesson?.scene === 'done' && challengeDay() >= 9,
+      initial: () => ({scene:'note', selected:0, tags:[null,null,null]}),
+      render: map => owleryChapter(map), deposits: [['first','tower'],['second','done']],
+      files: ['day-nine.js?v=1.6.0','day-nine.css?v=1.6.0']
     }
   ];
   const byDay = new Map(list.map(chapter => [chapter.day, chapter]));
