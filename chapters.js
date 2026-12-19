@@ -84,7 +84,7 @@ const Chapters = (() => {
         !state.lakeTest && state.owlPost?.scene === 'done' && challengeDay() >= 10,
       initial: () => ({scene:'path',pot:null,room:'empty'}),
       render: map => herbologyChapter(map), deposits: [['first','inside'],['second','done']],
-      files: ['day-ten.js?v=1.7.0','day-ten.css?v=1.7.0']
+      files: ['day-ten.js?v=1.7.2','day-ten.css?v=1.7.0']
     }
   ];
   const byDay = new Map(list.map(chapter => [chapter.day, chapter]));
