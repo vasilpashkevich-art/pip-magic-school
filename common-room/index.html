@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111a24"><title>Гостиная Гриффиндора · Пип</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#ffe9bb;font:17px/1.35 Georgia,serif}main{max-width:510px;margin:auto;background:#111b26;min-height:100svh;padding-bottom:env(safe-area-inset-bottom)}header,footer{text-align:center;padding:10px 14px}h1{font-size:clamp(20px,5vw,26px);margin:0}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}.scene{position:relative;width:min(100%,calc(68svh * 510 / 620));aspect-ratio:510/620;margin:auto;background:#211813}.art{width:100%;height:100%;object-fit:cover;display:block}.scene.initial{aspect-ratio:510/530}.hit{position:absolute;background:transparent;border:0;border-radius:20%}.hit:focus-visible{outline:3px solid #ffe3a3}.sill{left:0;top:64%;width:35%;height:23%}.flower{left:0;top:40%;width:24%;height:33%}.hearth{right:0;top:36%;width:19%;height:39%}.glow{pointer-events:none;position:absolute;right:0;top:47%;width:15%;height:22%;background:url(flame.webp) center/cover;mask-image:radial-gradient(ellipse at right,#000 38%,transparent 78%);animation:flicker 1.1s ease-in-out infinite alternate}@keyframes flicker{to{opacity:.72;transform:scaleY(.9)}}p{margin:0 auto 8px;max-width:36ch}footer button,dialog button{border:1px solid #c29a59;border-radius:12px;background:#1a2936;padding:10px 17px;min-height:44px}.reset{font-size:14px;background:transparent;border-color:transparent;text-decoration:underline}dialog{width:min(82vw,345px);padding:16px;text-align:center;border:2px solid #c49a56;border-radius:16px;background:#101b28;color:#ffeac4}dialog::backdrop{background:#080b10ba}dialog img{width:100%;display:block;border-radius:8px}h2{margin:0 0 8px;font-size:23px}.ringing{animation:sway .7s ease-out;transform-origin:50% 90%}@keyframes sway{25%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><header><h1>Гостиная Гриффиндора</h1></header><div class="scene initial" id="scene"><img class="art" id="art" src="place.webp" alt="В руках синий горшочек, на подоконнике подсвечено место"><span class="glow" id="glow" hidden></span><button class="hit sill" id="sill" aria-label="Поставить на подоконник"></button><button class="hit flower" id="flower" aria-label="Осмотреть цветок" hidden></button><button class="hit hearth" id="hearth" aria-label="Подкинуть полено" hidden></button></div><footer><p id="hint" role="status"></p><button id="place">Поставить горшок</button><button class="reset" id="reset" hidden>Начать тест заново</button></footer></main>
+<dialog id="detail" aria-labelledby="name"><h2 id="name">Серебряный колокольчик</h2><img src="flower.webp" alt="Серебряный цветок в синем горшочке"><button id="close">Вернуться в гостиную</button></dialog>
+<script>
+const el=id=>document.getElementById(id);
+const key='pip-preview-gryffindor-room-v1';
+let state='empty', timer, audio;
+try{const saved=localStorage.getItem(key);if(['placed','lit'].includes(saved))state=saved}catch{}
+function persist(value){state=value;try{localStorage.setItem(key,value)}catch{}}
+function draw(){
+ const empty=state==='empty';
+ el('scene').classList.toggle('initial',empty);
+ el('art').src=empty?'place.webp':'room.webp';
+ el('art').alt=empty?'В руках синий горшочек, на подоконнике подсвечено место':'Колокольчик у окна слева, камин справа';
+ for(const id of ['sill','place'])el(id).hidden=!empty;
+ for(const id of ['flower','hearth','reset'])el(id).hidden=empty;
+ el('glow').hidden=state!=='lit';
+ el('hint').textContent=empty?'Пип: «Поставь горшочек в круг у окна».':state==='lit'?'Полено потрескивает. У окна теплее.':'Пип: «Коснись цветка, чтобы услышать его. А справа у нас камин!»';
+}
+function put(){persist('placed');draw();el('flower').focus({preventScroll:true})}
+el('sill').onclick=el('place').onclick=put;
+function chime(){try{audio??=new AudioContext();audio.resume().catch(()=>{});for(const hz of [1047,2098]){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+1.15);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+1.2)}}catch{}}
+el('flower').onclick=()=>{el('detail').showModal();el('detail').querySelector('img').classList.add('ringing');chime()};
+el('close').onclick=()=>el('detail').close();
+el('detail').onclose=()=>el('detail').querySelector('img').classList.remove('ringing');
+el('hearth').onclick=()=>{clearTimeout(timer);persist('lit');el('art').src='log.webp';el('glow').hidden=true;el('hint').textContent='Ты подкидываешь полено. Огонь разгорается…';timer=setTimeout(draw,1450)};
+el('reset').onclick=()=>{clearTimeout(timer);persist('empty');draw();el('place').focus()};
+draw();
+for(const src of ['room.webp','log.webp','flame.webp']){const img=new Image();img.src=src}
+</script></html>
