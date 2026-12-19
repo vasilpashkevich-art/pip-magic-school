@@ -48,10 +48,14 @@ if(other){
 let state='empty', timer, audio;
 try{const saved=chapterRoom?chapterRoom.read():localStorage.getItem(key);if(['placed','lit'].includes(saved))state=saved}catch{}
 function persist(value){state=value;if(chapterRoom){chapterRoom.write(value);return}try{localStorage.setItem(key,value)}catch{}}
+function gryffindorArt(empty){
+ const pose=empty?'place':'room';
+ return (clay?'clay-':'')+pose+'.webp';
+}
 function draw(){
  const empty=state==='empty';
  el('scene').classList.toggle('initial',empty);
- el('art').src=other?house+(empty?'-empty':'')+'.webp':empty?'place.webp':'room.webp';
+ el('art').src=other?house+(empty?'-empty':'')+'.webp':gryffindorArt(empty);
  el('art').alt=other?room.title+(empty?' — место для горшочка':' — серебряный колокольчик') :empty?'В руках горшочек, на подоконнике подсвечено место':'Колокольчик у окна слева, камин справа';
  for(const id of ['sill','place'])el(id).hidden=!empty;
  for(const id of ['flower','hearth','reset'])el(id).hidden=empty;
@@ -95,8 +99,8 @@ el('hearth').onclick=async()=>{
  el('hint').textContent='Ты подкидываешь полено. Огонь разгорается…';
  timer=setTimeout(()=>{wood.hidden=true;el('hint').textContent='Полено потрескивает. У окна теплее.'},900)};
 el('reset').onclick=()=>{clearTimeout(timer);el('teaPour').hidden=true;el('wood').hidden=true;persist('empty');draw();el('place').focus()};
-if(clay){
- const bowl={gryffindor:[.012,.56,.165,.135],ravenclaw:[.15,.62,.19,.09],hufflepuff:[.046,.53,.2,.09],slytherin:[0,.68,.27,.19]};
+if(clay&&other){
+ const bowl={ravenclaw:[.15,.62,.19,.09],hufflepuff:[.046,.53,.2,.09],slytherin:[0,.68,.27,.19]};
  // Tint only cobalt glaze in the bowl area, retaining texture, hands and existing highlights.
  function clayLayer(img,rect){
   const layer=document.createElement('canvas');
@@ -127,5 +131,5 @@ if(chapterRoom){
  flower.alt=clay?'Колокольчик в глиняном горшке':'Колокольчик в синем горшке';
 }
 draw();
-for(const src of (other?[house+'.webp',actionArt]:['room.webp','firewood.webp','flame.webp'])){const img=new Image();img.src=src}
+for(const src of (other?[house+'.webp',actionArt]:[gryffindorArt(false),'firewood.webp','flame.webp'])){const img=new Image();img.src=src}
 </script></html>
