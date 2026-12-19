@@ -155,6 +155,10 @@
   Chapters.list.forEach(({day,title:name})=>{
     entry(chapters,'День '+day+' · '+name,()=>{location.href=new URL('index.html?test='+day,location.href).href;});
   });
+  const roomButton=document.createElement('button');
+  roomButton.textContent='Моя гостиная';
+  roomButton.onclick=()=>{menu.close();openGardenRoom()};
+  main.append(roomButton);
   entry(chapters,'Назад',()=>{selectView(false);menu.querySelector('#pipTests').focus()});
   if(Number.isInteger(window.testHouse)){
     entry(main,'Сменить факультет',()=>{location.href=new URL('day-seven-test.html?day='+window.testChapter,location.href).href});
@@ -171,7 +175,7 @@
   trigger.type = 'button'; trigger.id = 'pipMenuOpen'; trigger.textContent = '☰ Меню';
   trigger.setAttribute('aria-haspopup','dialog');
   const css = document.createElement('style');
-  css.textContent = `[data-pip-sound]{display:none!important}#pipMenuOpen,#pipSettings button{width:auto;min-height:44px;background:#17283a;color:#ffedc5;border:1px solid #c99a51;border-radius:14px;padding:8px 14px;font:600 16px system-ui}#pipMenuOpen{position:fixed;z-index:2147483645;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}#pipSettings{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(88vw,340px);height:fit-content;padding:22px;border:1px solid #c99a51;border-radius:20px;background:#102031;color:#ffedc5}#pipSettings::backdrop{background:#071019bd}#pipSettings h2{margin:0 0 16px}#pipSettings button{display:block;width:100%;margin-top:10px}`;
+  css.textContent = `[data-pip-sound]{display:none!important}#pipMenuOpen,#pipSettings button{width:auto;min-height:44px;background:#17283a;color:#ffedc5;border:1px solid #c99a51;border-radius:14px;padding:8px 14px;font:600 16px system-ui}#pipMenuOpen{position:fixed;z-index:2147483645;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}#pipSettings{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(88vw,340px);height:fit-content;padding:22px;border:1px solid #c99a51;border-radius:20px;background:#102031;color:#ffedc5}#pipSettings::backdrop{background:#071019bd}#pipSettings h2{margin:0 0 16px}#pipSettings button[hidden]{display:none}#pipSettings button{display:block;width:100%;margin-top:10px}`;
   document.head.append(css);
   const sound = menu.querySelector('#pipToggle');
   function menuLabel() {
@@ -186,7 +190,7 @@
   }
   place();
   new MutationObserver(place).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
-  trigger.onclick = () => { selectView(false); menuLabel(); menu.showModal(); sync(); };
+  trigger.onclick = () => { roomButton.hidden=!['placed','lit'].includes(state.herbology?.room);selectView(false); menuLabel(); menu.showModal(); sync(); };
   sound.onclick = () => { toggle(); menuLabel(); };
   menu.querySelector('#pipBack').onclick = () => menu.close();
   menu.addEventListener('close',()=>{place();trigger.focus();sync();});

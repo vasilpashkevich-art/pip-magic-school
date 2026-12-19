@@ -23,7 +23,7 @@ span{padding:9px 3px}
 <script src="scene-loader.js?v=1.1.3"></script>
 <script>
 const requested = Number(new URLSearchParams(location.search).get('day'));
-const day = [8,9].includes(requested) ? requested : 7;
+const day = [8,9,10].includes(requested) ? requested : 7;
 document.title = 'Выбор факультета · День ' + day;
 document.querySelector('main > p').textContent = 'Тест · День ' + day;
 const choices = document.querySelector('nav');

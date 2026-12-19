@@ -2,14 +2,15 @@
 const byId=id=>document.getElementById(id);
 const titles=['Теплица на рассвете','Первый колокольчик','Два отражения','Лист на пути'];
 const prompts=['Пип: «Видишь серебряный бутон у окна? Подойдём поближе».','Пип: «Коснись круглого зеркала. Солнечный зайчик поднимется со стола».','Пип: «Поверни зеркало, на которое падает свет. Передай луч второму зеркалу, а от него — бутону».','Пип: «Лист заслонил цветок. Боковое зеркало у края стола поможет обойти его».'];
+const lesson=window.parent!==window&&new URLSearchParams(location.search).get('chapter')==='10'?parent.herbologyLesson:null;
 const storage='pip-greenhouse-test-v1';
 const start=()=>({stage:0,turns:[0,0,0],open:false});
 let game=start(),busy=false,sequence=0,audio;
 try{
- const s=JSON.parse(localStorage.getItem(storage));
+ const s=lesson?lesson.read():JSON.parse(localStorage.getItem(storage));
  if(s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=3&&typeof s.open==='boolean'&&Array.isArray(s.turns)&&s.turns.length===3&&s.turns.every(n=>Number.isInteger(n)&&n>=0&&n<3))game=s;
 }catch{}
-function save(){try{localStorage.setItem(storage,JSON.stringify(game))}catch{}}
+function save(){if(lesson){lesson.write(game);return}try{localStorage.setItem(storage,JSON.stringify(game))}catch{}}
 function chime(){
  try{
   audio??=new AudioContext();audio.resume().catch(()=>{});
@@ -74,7 +75,7 @@ function render(){
  byId('hint').textContent=open?['','Первый цветок тихо звенит. Перейдём к соседнему горшку?','Второй бутон раскрылся. Остался ещё один.','Все три колокольчика раскрылись. Теплица проснулась!'][stage]:prompts[stage];
  byId('next').hidden=stage!==0&&(!open||stage===3);
  byId('next').textContent=['Подойти к столу','Ко второму цветку','К третьему цветку'][stage]||'';
- byId('again').hidden=stage===0;
+ byId('again').hidden=Boolean(lesson)||stage===0;
  if(stage===1&&!open)for(let i=1;i<=3;i++)ready('first-'+i+'.webp').catch(()=>{});
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));

@@ -25,6 +25,8 @@ const rooms={
 };
 const requested=new URLSearchParams(location.search).get('house');
 const house=Object.hasOwn(rooms,requested)?requested:'gryffindor';
+const chapterRoom=parent!==window&&new URLSearchParams(location.search).get('chapter')==='10' ? parent.gardenStay : null;
+const clay=chapterRoom?.pot()==='clay';
 const room=rooms[house], other=Boolean(room.board);
 const scope=house==='ravenclaw';
 const tea=house==='hufflepuff';
@@ -44,15 +46,16 @@ if(other){
 }
 
 let state='empty', timer, audio;
-try{const saved=localStorage.getItem(key);if(['placed','lit'].includes(saved))state=saved}catch{}
-function persist(value){state=value;try{localStorage.setItem(key,value)}catch{}}
+try{const saved=chapterRoom?chapterRoom.read():localStorage.getItem(key);if(['placed','lit'].includes(saved))state=saved}catch{}
+function persist(value){state=value;if(chapterRoom){chapterRoom.write(value);return}try{localStorage.setItem(key,value)}catch{}}
 function draw(){
  const empty=state==='empty';
  el('scene').classList.toggle('initial',empty);
  el('art').src=other?house+(empty?'-empty':'')+'.webp':empty?'place.webp':'room.webp';
- el('art').alt=other?room.title+(empty?' — место для горшочка':' — серебряный колокольчик') :empty?'В руках синий горшочек, на подоконнике подсвечено место':'Колокольчик у окна слева, камин справа';
+ el('art').alt=other?room.title+(empty?' — место для горшочка':' — серебряный колокольчик') :empty?'В руках горшочек, на подоконнике подсвечено место':'Колокольчик у окна слева, камин справа';
  for(const id of ['sill','place'])el(id).hidden=!empty;
  for(const id of ['flower','hearth','reset'])el(id).hidden=empty;
+ if(chapterRoom){el('reset').hidden=true;document.querySelector('.back').hidden=true}
  el('glow').hidden=other||state!=='lit';
  el('hint').textContent=empty?'Пип: «Поставь горшочек в круг у окна».':other?'Пип: «Коснись цветка, чтобы услышать звон. '+room.hint+'»':state==='lit'?'Полено потрескивает. У окна теплее.':'Пип: «Коснись цветка, чтобы услышать его. А справа у нас камин!»';
 }
@@ -92,6 +95,37 @@ el('hearth').onclick=async()=>{
  el('hint').textContent='Ты подкидываешь полено. Огонь разгорается…';
  timer=setTimeout(()=>{wood.hidden=true;el('hint').textContent='Полено потрескивает. У окна теплее.'},900)};
 el('reset').onclick=()=>{clearTimeout(timer);el('teaPour').hidden=true;el('wood').hidden=true;persist('empty');draw();el('place').focus()};
+if(clay){
+ const bowl={gryffindor:[.012,.56,.165,.135],ravenclaw:[.15,.62,.19,.09],hufflepuff:[.046,.53,.2,.09],slytherin:[0,.68,.27,.19]};
+ // Tint only cobalt glaze in the bowl area, retaining texture, hands and existing highlights.
+ function clayLayer(img,rect){
+  const layer=document.createElement('canvas');
+  Object.assign(layer.style,{position:'absolute',pointerEvents:'none',left:rect[0]*100+'%',top:rect[1]*100+'%',width:rect[2]*100+'%',height:rect[3]*100+'%'});
+  img.after(layer);
+  function paint(){
+   const empty=state==='empty';
+   layer.hidden=img===el('art')&&empty&&other;
+   if(layer.hidden||!img.naturalWidth)return;
+   const box=img===el('art')&&empty?[.39,.59,.22,.24]:rect;
+   Object.assign(layer.style,{left:box[0]*100+'%',top:box[1]*100+'%',width:box[2]*100+'%',height:box[3]*100+'%'});
+   const w=layer.width=Math.max(1,Math.round(box[2]*img.naturalWidth)),h=layer.height=Math.max(1,Math.round(box[3]*img.naturalHeight));
+   const ctx=layer.getContext('2d');ctx.drawImage(img,box[0]*img.naturalWidth,box[1]*img.naturalHeight,w,h,0,0,w,h);
+   const pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
+   for(let j=0;j<d.length;j+=4){
+    const r=d[j],g=d[j+1],b=d[j+2],amount=Math.max(0,Math.min(1,(b-r+1)/12,(b-g+1)/7));
+    d[j]=Math.min(255,66+b*1.12);d[j+1]=Math.min(230,33+b*.72);d[j+2]=Math.min(192,18+b*.48);d[j+3]=255*amount;
+   }
+   ctx.putImageData(pixels,0,0);
+  }
+  img.addEventListener('load',paint);if(img.complete)paint();
+ }
+ clayLayer(el('art'),bowl[house]);
+}
+if(chapterRoom){
+ const flower=el('detail').querySelector('img');
+ flower.src=clay?'lesson-clay.webp':'lesson-blue.webp';
+ flower.alt=clay?'Колокольчик в глиняном горшке':'Колокольчик в синем горшке';
+}
 draw();
 for(const src of (other?[house+'.webp',actionArt]:['room.webp','firewood.webp','flame.webp'])){const img=new Image();img.src=src}
 </script></html>
