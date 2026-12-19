@@ -7,6 +7,7 @@
 .wood{position:absolute;z-index:1;right:1%;top:61%;width:11%;height:auto;pointer-events:none;animation:feed .85s ease-out both}
 @keyframes feed{0%{opacity:0;transform:translate(-130%,140%) scale(1.7) rotate(-8deg)}15%{opacity:1}78%{opacity:1;transform:translate(0,0) rotate(16deg)}100%{opacity:0;transform:translate(4%,4%) scale(.9) rotate(20deg)}}
 @media(prefers-reduced-motion:reduce){.wood{display:none}}
+#action.scope{background:transparent;border:0;box-shadow:none;padding:8px}#action.scope h2{color:#fff3cc;text-shadow:0 1px 5px #000}.scope .board{border:6px solid #80613d;border-radius:50%;box-shadow:0 0 0 4px #151722,inset 0 0 15px #000;margin:10px auto 16px}.scope .board img{width:100%;height:100%}dialog.scope.play .board img{animation:focus-pier 1s ease-out both}@keyframes focus-pier{from{filter:blur(4px);transform:scale(.99)}to{filter:blur(0);transform:scale(1)}}@media(prefers-reduced-motion:reduce){dialog.scope.play .board img{animation:none;transform:none}}
 </style>
 <main><header><a class="back" href="./">‹ Все факультеты</a><h1></h1></header><div class="scene initial" id="scene"><img class="art" id="art" alt="В руках синий горшочек, на подоконнике подсвечено место"><img class="wood" id="wood" alt="" hidden><span class="glow" id="glow" hidden></span><button class="hit sill" id="sill" aria-label="Поставить на подоконник"></button><button class="hit flower" id="flower" aria-label="Осмотреть цветок" hidden></button><button class="hit hearth" id="hearth" aria-label="Подкинуть полено" hidden></button></div><footer><p id="hint" role="status"></p><button id="place">Поставить горшок</button><button class="reset" id="reset" hidden>Начать тест заново</button></footer></main>
 <dialog id="detail" aria-labelledby="name"><h2 id="name">Серебряный колокольчик</h2><img src="flower.webp" alt="Серебряный цветок в синем горшочке"><button id="close">Вернуться в гостиную</button></dialog>
@@ -22,6 +23,8 @@ const rooms={
 const requested=new URLSearchParams(location.search).get('house');
 const house=Object.hasOwn(rooms,requested)?requested:'gryffindor';
 const room=rooms[house], other=Boolean(room.board);
+const scope=house==='ravenclaw';
+const actionArt=scope?'pier.webp':'../sorting/'+room.board+'.webp';
 const key='pip-preview-'+house+'-room-v1';
 document.title=document.querySelector('h1').textContent=room.title;
 function bounds(id,[left,top,width,height]){
@@ -33,6 +36,7 @@ if(other){
  const [x,y,w,h]=room.flower;bounds('sill',[x+3,y+h-5,w-6,5]);
  el('hearth').setAttribute('aria-label',room.action);el('actionTitle').textContent=room.result;
  el('frames').alt=room.result;
+ el('action').classList.toggle('scope',scope);
 }
 
 let state='empty', timer, audio;
@@ -59,7 +63,7 @@ el('action').onclose=()=>el('action').classList.remove('play');
 el('hearth').onclick=async()=>{
  if(other){
   const dialog=el('action'),sprite=el('frames');
-  sprite.src='../sorting/'+room.board+'.webp';
+  sprite.src=actionArt;
   dialog.showModal();
   try{await sprite.decode();if(dialog.open)dialog.classList.add('play')}catch{dialog.close();el('hint').textContent='Кадры не загрузились. Коснись предмета ещё раз.'}
   return;
@@ -76,5 +80,5 @@ el('hearth').onclick=async()=>{
  timer=setTimeout(()=>{wood.hidden=true;el('hint').textContent='Полено потрескивает. У окна теплее.'},900)};
 el('reset').onclick=()=>{clearTimeout(timer);el('wood').hidden=true;persist('empty');draw();el('place').focus()};
 draw();
-for(const src of (other?[house+'.webp','../sorting/'+room.board+'.webp']:['room.webp','firewood.webp','flame.webp'])){const img=new Image();img.src=src}
+for(const src of (other?[house+'.webp',actionArt]:['room.webp','firewood.webp','flame.webp'])){const img=new Image();img.src=src}
 </script></html>
